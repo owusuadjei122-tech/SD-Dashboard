@@ -45,6 +45,14 @@ export async function middleware(request: NextRequest) {
     user = null;
   }
 
+  // Server Actions POST to the URL of the page that invoked them, so a signed-in
+  // user's action on /login would otherwise be answered with a redirect. The
+  // client cannot parse that as an action result and reports a transport error,
+  // so actions are passed through and left to authorize themselves.
+  if (request.method === "POST" && request.headers.has("next-action")) {
+    return supabaseResponse;
+  }
+
   const pathname = request.nextUrl.pathname;
   const redirectTo = (path: string) => {
     const url = request.nextUrl.clone();
