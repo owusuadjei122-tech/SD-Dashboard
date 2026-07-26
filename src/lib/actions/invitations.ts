@@ -90,7 +90,7 @@ export async function createInvitation(input: {
   email: string;
   roleId: RbacRoleId;
   modules: ModuleId[];
-}): Promise<{ invitation: InvitationRow; emailStatus: string }> {
+}): Promise<{ invitation: InvitationRow; emailStatus: string; emailError?: string }> {
   const admin = await requireApprovedAdmin();
   const supabase = await createClient();
 
@@ -163,6 +163,7 @@ export async function createInvitation(input: {
       invite_url: inviteUrlFor(data.token),
     },
     emailStatus: result.status,
+    emailError: result.error,
   };
 }
 

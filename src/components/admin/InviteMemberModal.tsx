@@ -22,9 +22,11 @@ export function InviteMemberModal({
     ALL_MODULES.map((moduleId) => ({ moduleId, roleId: "team_member" as RbacRoleId }))
   );
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<{ invitation: InvitationRow; emailStatus: string } | null>(
-    null
-  );
+  const [result, setResult] = useState<{
+    invitation: InvitationRow;
+    emailStatus: string;
+    emailError?: string;
+  } | null>(null);
   const [copied, setCopied] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -85,9 +87,10 @@ export function InviteMemberModal({
         <div className="space-y-4">
           {result.emailStatus !== "sent" && (
             <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-900">
-              No email provider is configured, so nothing was delivered. Copy the link below and
-              send it yourself. Set <code className="font-mono text-[12px]">RESEND_API_KEY</code>{" "}
-              and <code className="font-mono text-[12px]">EMAIL_FROM</code> to send automatically.
+              {result.emailStatus === "failed"
+                ? result.emailError ||
+                  "The invitation email could not be delivered. Copy the link below and send it yourself."
+                : "Email was not sent automatically. Copy the link below and send it yourself, or finish Resend setup (API key, from-address, and a verified domain)."}
             </p>
           )}
 
