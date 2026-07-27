@@ -6,7 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { updateUserProfile, type UserProfile, type UserActivity } from "@/lib/actions/user";
+import {
+  updateUserProfile,
+  uploadAvatar,
+  type UserProfile,
+  type UserActivity,
+} from "@/lib/actions/user";
 import { SecurityPanel } from "@/components/settings/SecurityPanel";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -41,6 +46,8 @@ export function SettingsClient({
   const [firstName, setFirstName] = useState(profile.first_name || "");
   const [lastName, setLastName] = useState(profile.last_name || "");
   const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url || "");
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [removeAvatar, setRemoveAvatar] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const [avatarPreview, setAvatarPreview] = useState(profile.avatar_url || "");
@@ -67,22 +74,38 @@ export function SettingsClient({
     setSaveMessage("");
 
     try {
+      if (avatarFile) {
+        const formData = new FormData();
+        formData.set("file", avatarFile);
+        const { url } = await uploadAvatar(formData);
+        setAvatarUrl(url);
+        setAvatarPreview(url);
+        setAvatarFile(null);
+        setRemoveAvatar(false);
+      }
+
       await updateUserProfile({
         first_name: firstName,
         last_name: lastName,
-        avatar_url: avatarUrl,
+        ...(removeAvatar ? { avatar_url: null, avatar_source_preference: "platform" as const } : {}),
         preferences: {
           ...profile.preferences,
           locale: displayLocale,
         },
       });
 
+      if (removeAvatar) {
+        setAvatarUrl("");
+        setAvatarPreview("");
+        setRemoveAvatar(false);
+      }
+
       setDisplayLocale(displayLocale);
 
       setSaveMessage("Settings saved successfully!");
       setTimeout(() => setSaveMessage(""), 3000);
     } catch (error) {
-      setSaveMessage("Error saving settings. Please try again.");
+      setSaveMessage(error instanceof Error ? error.message : "Error saving settings. Please try again.");
     } finally {
       setIsSaving(false);
     }
@@ -90,14 +113,22 @@ export function SettingsClient({
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setAvatarPreview(reader.result as string);
-        setAvatarUrl(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setSaveMessage("Profile pictures must be an image (JPEG, PNG, WebP, or GIF).");
+      return;
     }
+    if (file.size > 5 * 1024 * 1024) {
+      setSaveMessage("Profile pictures must be 5 MB or smaller.");
+      return;
+    }
+
+    setAvatarFile(file);
+    setRemoveAvatar(false);
+    const reader = new FileReader();
+    reader.onloadend = () => setAvatarPreview(reader.result as string);
+    reader.readAsDataURL(file);
   };
 
   const getInitials = () => {
@@ -202,6 +233,8 @@ export function SettingsClient({
                         onClick={() => {
                           setAvatarPreview("");
                           setAvatarUrl("");
+                          setAvatarFile(null);
+                          setRemoveAvatar(true);
                         }}
                       >
                         <Trash2 className="w-4 h-4 mr-2" />

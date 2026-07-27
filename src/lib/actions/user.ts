@@ -66,22 +66,33 @@ export async function getUserProfile(): Promise<UserProfile | null> {
 export async function updateUserProfile(updates: {
   first_name?: string;
   last_name?: string;
-  avatar_url?: string;
+  avatar_url?: string | null;
+  avatar_source_preference?: "google" | "platform";
   preferences?: Record<string, any>;
 }) {
   const supabase = await createClient();
-  
-  const { data: { user } } = await supabase.auth.getUser();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) throw new Error("Not authenticated");
+
+  // Never persist data-URL images in the profile row — they blow past
+  // request/body limits. Use uploadAvatar() for picture changes.
+  if (typeof updates.avatar_url === "string" && updates.avatar_url.startsWith("data:")) {
+    throw new Error("Upload the image file instead of pasting it as text.");
+  }
 
   const { error } = await supabase
     .from("user_profiles")
-    .update(updates)
+    .update({
+      ...updates,
+      updated_at: new Date().toISOString(),
+    })
     .eq("id", user.id);
 
-  if (error) throw error;
+  if (error) throw new Error(error.message);
 
-  // Track activity
   await trackActivity({
     activity_type: "update",
     module: "settings",
@@ -191,29 +202,48 @@ export async function signOut() {
   return { success: true };
 }
 
-// Upload avatar (returns URL for storage)
-export async function uploadAvatar(file: File) {
+/** Uploads a profile picture to Storage and stores the public URL on the profile. */
+export async function uploadAvatar(formData: FormData) {
   const supabase = await createClient();
-  
-  const { data: { user } } = await supabase.auth.getUser();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) throw new Error("Not authenticated");
 
-  const fileExt = file.name.split('.').pop();
-  const fileName = `${user.id}-${Date.now()}.${fileExt}`;
-  const filePath = `avatars/${fileName}`;
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) {
+    throw new Error("Choose an image to upload.");
+  }
+  if (!file.type.startsWith("image/")) {
+    throw new Error("Profile pictures must be an image (JPEG, PNG, WebP, or GIF).");
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error("Profile pictures must be 5 MB or smaller.");
+  }
+
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const filePath = `${user.id}/${Date.now()}.${ext || "jpg"}`;
 
   const { error: uploadError } = await supabase.storage
-    .from('avatars')
-    .upload(filePath, file);
+    .from("avatars")
+    .upload(filePath, file, { contentType: file.type, upsert: true });
 
-  if (uploadError) throw uploadError;
+  if (uploadError) {
+    if (/bucket not found|not found/i.test(uploadError.message)) {
+      throw new Error(
+        "Avatar storage is not set up yet. Run supabase/migrations/00000000000007_avatars_storage.sql in the Supabase SQL Editor."
+      );
+    }
+    throw new Error(uploadError.message);
+  }
 
-  const { data } = supabase.storage
-    .from('avatars')
-    .getPublicUrl(filePath);
+  const { data } = supabase.storage.from("avatars").getPublicUrl(filePath);
 
-  // Update profile with new avatar URL
-  await updateUserProfile({ avatar_url: data.publicUrl });
+  await updateUserProfile({
+    avatar_url: data.publicUrl,
+    avatar_source_preference: "platform",
+  });
 
   return { url: data.publicUrl };
 }
