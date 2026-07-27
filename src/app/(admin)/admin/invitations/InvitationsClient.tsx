@@ -145,7 +145,7 @@ export function InvitationsClient({
               )}
 
               {filtered.map((invite) => (
-                <tr key={invite.id} className="border-t border-border/60">
+                <tr key={invite.id} className="border-t border-border">
                   <td className="px-5 py-4">
                     <p className="font-medium text-foreground">{invite.email}</p>
                     <p className="text-[13px] capitalize text-muted-foreground">

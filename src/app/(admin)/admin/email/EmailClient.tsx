@@ -230,7 +230,7 @@ export function EmailClient({
               )}
 
               {outbox.map((row) => (
-                <tr key={row.id} className="border-t border-border/60 align-top">
+                <tr key={row.id} className="border-t border-border align-top">
                   <td className="px-5 py-4 text-foreground">{row.to_email}</td>
                   <td className="px-5 py-4 text-foreground/80">{row.subject}</td>
                   <td className="px-5 py-4 text-[13px] capitalize text-muted-foreground">

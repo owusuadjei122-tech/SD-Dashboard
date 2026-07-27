@@ -362,7 +362,7 @@ function PlansView({
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
-              <div className="grid gap-3 border-t border-border/60 pt-4 md:grid-cols-3">
+              <div className="grid gap-3 border-t border-border pt-4 md:grid-cols-3">
                 <SmallInfo icon={CalendarDays} label="Plan date" value={formatDate(plan.plan_date)} />
                 <SmallInfo icon={UsersRound} label="Posted by" value={plan.author_name || "Team"} />
                 <div>
@@ -483,11 +483,11 @@ function TasksView({
       </form>
 
       <div className="surface-panel overflow-hidden">
-        <div className="border-b border-border/60 p-5">
+        <div className="border-b border-border p-5">
           <h2 className="text-[18px] font-semibold text-foreground">Team tasks</h2>
           <p className="mt-1 text-[13px] text-muted-foreground">{data.tasks.length} tasks saved for the team.</p>
         </div>
-        <div className="divide-y divide-border/60">
+        <div className="divide-y divide-border">
           {data.tasks.length === 0 && (
             <p className="p-8 text-center text-[14px] text-muted-foreground">No tasks yet.</p>
           )}
@@ -591,11 +591,11 @@ function DocumentsView({
       </div>
 
       <div className="surface-panel overflow-hidden">
-        <div className="border-b border-border/60 p-5">
+        <div className="border-b border-border p-5">
           <h2 className="text-[18px] font-semibold text-foreground">Shared documents</h2>
           <p className="mt-1 text-[13px] text-muted-foreground">{data.documents.length} files available.</p>
         </div>
-        <div className="divide-y divide-border/60">
+        <div className="divide-y divide-border">
           {data.documents.length === 0 && (
             <p className="p-8 text-center text-[14px] text-muted-foreground">No documents uploaded yet.</p>
           )}
@@ -727,7 +727,7 @@ function BoardView({
 function TeamView({ data }: { data: WorkspaceSnapshot }) {
   return (
     <section className="surface-panel overflow-hidden">
-      <div className="border-b border-border/60 p-5">
+      <div className="border-b border-border p-5">
         <h2 className="text-[18px] font-semibold text-foreground">People in the workspace</h2>
         <p className="mt-1 text-[13px] text-muted-foreground">
           Approved members you can assign tasks to. Invite or manage access from Access control.
@@ -741,7 +741,7 @@ function TeamView({ data }: { data: WorkspaceSnapshot }) {
           </Link>
         )}
       </div>
-      <div className="divide-y divide-border/60">
+      <div className="divide-y divide-border">
         {data.members.map((member) => (
           <div key={member.id} className="flex items-center justify-between gap-4 p-5">
             <div>

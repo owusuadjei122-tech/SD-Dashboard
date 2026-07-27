@@ -157,7 +157,7 @@ export function AuditClient({ initialPage }: { initialPage: AuditPage }) {
               )}
 
               {page.rows.map((row) => (
-                <tr key={row.id} className="border-t border-border/60">
+                <tr key={row.id} className="border-t border-border">
                   <td className="whitespace-nowrap px-5 py-4 text-muted-foreground">
                     {new Date(row.created_at).toLocaleString(undefined, {
                       dateStyle: "medium",

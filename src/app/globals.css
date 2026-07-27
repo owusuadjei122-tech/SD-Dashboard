@@ -109,7 +109,7 @@
   }
 
   .surface-subtle {
-    @apply rounded-xl border border-border/60 bg-card/80 backdrop-blur-xl;
+    @apply rounded-xl border border-border bg-card/80 backdrop-blur-xl;
   }
 
   .glass-bar {

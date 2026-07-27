@@ -552,7 +552,7 @@ export function SecurityPanel({ email }: { email: string }) {
             {overview.events.map((event) => (
               <li
                 key={event.id}
-                className="flex items-start justify-between gap-3 border-b border-border/60 pb-2.5 last:border-0 last:pb-0"
+                className="flex items-start justify-between gap-3 border-b border-border pb-2.5 last:border-0 last:pb-0"
               >
                 <div className="min-w-0">
                   <p className="text-[14px] capitalize text-foreground">

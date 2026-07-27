@@ -190,7 +190,7 @@ export function MembersClient({
                   <tr
                     key={member.id}
                     onClick={() => setSelectedId(member.id)}
-                    className="cursor-pointer border-t border-border/60 transition hover:bg-[#fafafa]"
+                    className="cursor-pointer border-t border-border transition hover:bg-[#fafafa]"
                   >
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">

@@ -69,7 +69,7 @@ function ChartPanel({
 }) {
   return (
     <div className={cn("surface-panel flex flex-col overflow-hidden", className)}>
-      <div className="border-b border-border/60 px-6 py-5">
+      <div className="border-b border-border px-6 py-5">
         <h3 className="text-[15px] font-semibold tracking-tight text-foreground">{title}</h3>
         {description && (
           <p className="mt-0.5 text-[13px] text-muted-foreground">{description}</p>
@@ -344,7 +344,7 @@ export function DashboardClient({ metrics, salesChartData }: DashboardClientProp
             ].map((stat) => (
               <div
                 key={stat.label}
-                className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/80 px-4 py-3.5 transition-colors hover:bg-muted"
+                className="flex items-center justify-between rounded-xl border border-border bg-muted/80 px-4 py-3.5 transition-colors hover:bg-muted"
               >
                 <div className="flex items-center gap-3">
                   <div className={cn("flex h-10 w-10 items-center justify-center rounded-[10px]", stat.bg)}>

@@ -208,7 +208,7 @@ export function RolesClient({ matrix }: { matrix: RoleMatrix }) {
             )}
           </header>
 
-          <div className="divide-y divide-border/60">
+          <div className="divide-y divide-border">
             {grouped.map(([moduleId, permissions]) => (
               <div key={moduleId ?? "platform"} className="px-6 py-5">
                 <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-muted-foreground">
