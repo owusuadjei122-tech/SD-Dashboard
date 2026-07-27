@@ -39,9 +39,9 @@ function relativeTime(value: string | null) {
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-2xl border border-black/[0.06] bg-white px-5 py-4 shadow-sm">
-      <p className="text-[12px] font-medium uppercase tracking-wide text-[#86868b]">{label}</p>
-      <p className="mt-1 text-2xl font-semibold text-[#1d1d1f]">{value}</p>
+    <div className="rounded-2xl border border-border bg-card px-5 py-4 shadow-sm">
+      <p className="text-[12px] font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="mt-1 text-2xl font-semibold text-foreground">{value}</p>
     </div>
   );
 }
@@ -123,15 +123,15 @@ export function MembersClient({
         </div>
       )}
 
-      <div className="rounded-3xl border border-black/[0.06] bg-white shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-black/[0.06] p-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="rounded-3xl border border-border bg-card shadow-sm">
+        <div className="flex flex-col gap-3 border-b border-border p-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative max-w-md flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86868b]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search name or email"
-              className="h-10 w-full rounded-xl border border-black/[0.08] bg-[#f5f5f7] pl-10 pr-3 text-sm text-[#1d1d1f] outline-none focus:border-[#0071e3]/40 focus:ring-2 focus:ring-[#0071e3]/15"
+              className="h-10 w-full rounded-xl border border-border bg-muted pl-10 pr-3 text-sm text-foreground outline-none focus:border-[#0071e3]/40 focus:ring-2 focus:ring-primary/15"
             />
           </div>
 
@@ -143,8 +143,8 @@ export function MembersClient({
                 onClick={() => setStatus(filter)}
                 className={`rounded-full px-3 py-1.5 text-[12px] font-semibold capitalize transition ${
                   status === filter
-                    ? "bg-[#1d1d1f] text-white"
-                    : "bg-[#f5f5f7] text-[#424245] hover:bg-black/[0.06]"
+                    ? "bg-foreground text-background"
+                    : "bg-muted text-foreground/80 hover:bg-muted"
                 }`}
               >
                 {filter}
@@ -164,7 +164,7 @@ export function MembersClient({
 
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm">
-            <thead className="bg-[#fafafa] text-[12px] uppercase tracking-wide text-[#86868b]">
+            <thead className="bg-[#fafafa] text-[12px] uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="px-5 py-3 font-semibold">Member</th>
                 <th className="px-5 py-3 font-semibold">Status</th>
@@ -178,7 +178,7 @@ export function MembersClient({
             <tbody>
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-5 py-12 text-center text-[#86868b]">
+                  <td colSpan={7} className="px-5 py-12 text-center text-muted-foreground">
                     No members match this filter.
                   </td>
                 </tr>
@@ -190,14 +190,14 @@ export function MembersClient({
                   <tr
                     key={member.id}
                     onClick={() => setSelectedId(member.id)}
-                    className="cursor-pointer border-t border-black/[0.04] transition hover:bg-[#fafafa]"
+                    className="cursor-pointer border-t border-border/60 transition hover:bg-[#fafafa]"
                   >
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
                         <Avatar src={resolveAvatar(member)} name={name} />
                         <div className="min-w-0">
-                          <p className="truncate font-medium text-[#1d1d1f]">{name}</p>
-                          <p className="truncate text-[13px] text-[#86868b]">{member.email}</p>
+                          <p className="truncate font-medium text-foreground">{name}</p>
+                          <p className="truncate text-[13px] text-muted-foreground">{member.email}</p>
                         </div>
                       </div>
                     </td>
@@ -206,17 +206,17 @@ export function MembersClient({
                     </td>
                     <td className="px-5 py-4">
                       {member.role === "admin" ? (
-                        <span className="text-[13px] text-[#86868b]">All (admin)</span>
+                        <span className="text-[13px] text-muted-foreground">All (admin)</span>
                       ) : !member.modules_configured ? (
-                        <span className="text-[13px] text-[#86868b]">All (default)</span>
+                        <span className="text-[13px] text-muted-foreground">All (default)</span>
                       ) : member.modules.length === 0 ? (
-                        <span className="text-[13px] text-[#86868b]">None</span>
+                        <span className="text-[13px] text-muted-foreground">None</span>
                       ) : (
                         <div className="flex flex-wrap gap-1">
                           {member.modules.map((moduleId) => (
                             <span
                               key={moduleId}
-                              className="rounded-md bg-[#f5f5f7] px-2 py-0.5 text-[11px] font-medium text-[#424245]"
+                              className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground/80"
                               title={MODULE_LABELS[moduleId]}
                             >
                               {MODULE_LABELS[moduleId].replace("SelfDiscovery ", "")}
@@ -226,17 +226,17 @@ export function MembersClient({
                       )}
                     </td>
                     <td className="px-5 py-4">
-                      <span className="inline-flex items-center gap-1.5 capitalize text-[#424245]">
+                      <span className="inline-flex items-center gap-1.5 capitalize text-foreground/80">
                         {member.role === "admin" && (
-                          <ShieldCheck className="h-3.5 w-3.5 text-[#0071e3]" />
+                          <ShieldCheck className="h-3.5 w-3.5 text-primary" />
                         )}
                         {member.role}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-[#86868b]">
+                    <td className="px-5 py-4 text-muted-foreground">
                       {relativeTime(member.last_login_at)}
                     </td>
-                    <td className="px-5 py-4 text-[#86868b]">
+                    <td className="px-5 py-4 text-muted-foreground">
                       {new Date(member.created_at).toLocaleDateString()}
                     </td>
                     <td className="px-5 py-4 text-right">
@@ -254,7 +254,7 @@ export function MembersClient({
                           Approve
                         </button>
                       ) : (
-                        <span className="text-[12px] font-medium text-[#0071e3]">Manage</span>
+                        <span className="text-[12px] font-medium text-primary">Manage</span>
                       )}
                     </td>
                   </tr>

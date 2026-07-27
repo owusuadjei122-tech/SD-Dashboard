@@ -4,6 +4,7 @@ import { Menu } from "lucide-react";
 import { GlobalSearch } from "./GlobalSearch";
 import { UserProfileDropdown } from "./UserProfileDropdown";
 import { NotificationsDropdown } from "./NotificationsDropdown";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 interface TopbarProps {
   onMenuClick?: () => void;
@@ -16,7 +17,7 @@ export function Topbar({ onMenuClick }: TopbarProps) {
         <button
           type="button"
           onClick={onMenuClick}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-[#424245] transition hover:bg-black/[0.05] lg:hidden"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-foreground/80 transition hover:bg-muted lg:hidden"
           aria-label="Open menu"
         >
           <Menu className="h-5 w-5" strokeWidth={1.75} />
@@ -24,8 +25,9 @@ export function Topbar({ onMenuClick }: TopbarProps) {
         <GlobalSearch />
       </div>
       <div className="flex shrink-0 items-center gap-1">
+        <ThemeToggle compact />
         <NotificationsDropdown />
-        <div className="mx-1 hidden h-6 w-px bg-black/[0.08] sm:block" />
+        <div className="mx-1 hidden h-6 w-px bg-border sm:block" />
         <UserProfileDropdown />
       </div>
     </header>

@@ -42,7 +42,7 @@ const CHART = {
   purple: "#5856d6",
   red: "#ff3b30",
   grid: "rgba(0,0,0,0.06)",
-  axis: "#86868b",
+  axis: "currentColor",
 };
 
 const INVENTORY_COLORS = [CHART.green, CHART.orange, CHART.red];
@@ -69,10 +69,10 @@ function ChartPanel({
 }) {
   return (
     <div className={cn("surface-panel flex flex-col overflow-hidden", className)}>
-      <div className="border-b border-black/[0.04] px-6 py-5">
-        <h3 className="text-[15px] font-semibold tracking-tight text-[#1d1d1f]">{title}</h3>
+      <div className="border-b border-border/60 px-6 py-5">
+        <h3 className="text-[15px] font-semibold tracking-tight text-foreground">{title}</h3>
         {description && (
-          <p className="mt-0.5 text-[13px] text-[#86868b]">{description}</p>
+          <p className="mt-0.5 text-[13px] text-muted-foreground">{description}</p>
         )}
       </div>
       <div className="p-6">{children}</div>
@@ -82,9 +82,9 @@ function ChartPanel({
 
 function ChartEmpty({ message }: { message: string }) {
   return (
-    <div className="flex h-[280px] flex-col items-center justify-center rounded-xl bg-[#f5f5f7]">
+    <div className="flex h-[280px] flex-col items-center justify-center rounded-xl bg-muted">
       <BarChart3 className="mb-3 h-8 w-8 text-[#c7c7cc]" strokeWidth={1.5} />
-      <p className="text-[13px] font-medium text-[#86868b]">{message}</p>
+      <p className="text-[13px] font-medium text-muted-foreground">{message}</p>
       <p className="mt-1 text-[12px] text-[#aeaeb2]">Data will appear as you add records</p>
     </div>
   );
@@ -153,20 +153,20 @@ export function DashboardClient({ metrics, salesChartData }: DashboardClientProp
       <header className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-label mb-2">Wear · Overview</p>
-          <h1 className="text-[32px] font-semibold leading-[1.1] tracking-tight text-[#1d1d1f] sm:text-[36px]">
+          <h1 className="text-[32px] font-semibold leading-[1.1] tracking-tight text-foreground sm:text-[36px]">
             Dashboard
           </h1>
-          <p className="mt-2 max-w-lg text-[15px] leading-relaxed text-[#86868b]">
+          <p className="mt-2 max-w-lg text-[15px] leading-relaxed text-muted-foreground">
             Real-time performance across sales, expenses, and inventory.
           </p>
         </div>
         <div className="surface-subtle flex items-center gap-3 px-4 py-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0071e3]/10">
-            <BarChart3 className="h-4 w-4 text-[#0071e3]" strokeWidth={1.75} />
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+            <BarChart3 className="h-4 w-4 text-primary" strokeWidth={1.75} />
           </div>
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#86868b]">Today</p>
-            <p className="text-[13px] font-semibold text-[#1d1d1f]">{todayLabel}</p>
+            <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Today</p>
+            <p className="text-[13px] font-semibold text-foreground">{todayLabel}</p>
           </div>
         </div>
       </header>
@@ -305,7 +305,7 @@ export function DashboardClient({ metrics, salesChartData }: DashboardClientProp
           {hasInventoryData && (
             <div className="mt-4 flex flex-wrap justify-center gap-4">
               {inventoryData.map((item, i) => (
-                <div key={item.name} className="flex items-center gap-2 text-[12px] text-[#424245]">
+                <div key={item.name} className="flex items-center gap-2 text-[12px] text-foreground/80">
                   <span
                     className="h-2 w-2 rounded-full"
                     style={{ backgroundColor: INVENTORY_COLORS[i] }}
@@ -324,8 +324,8 @@ export function DashboardClient({ metrics, salesChartData }: DashboardClientProp
                 label: "Total sales",
                 value: formatNumber(metrics.totalSales),
                 icon: ShoppingCart,
-                color: "text-[#0071e3]",
-                bg: "bg-[#0071e3]/8",
+                color: "text-primary",
+                bg: "bg-primary/8",
               },
               {
                 label: "Low stock items",
@@ -344,16 +344,16 @@ export function DashboardClient({ metrics, salesChartData }: DashboardClientProp
             ].map((stat) => (
               <div
                 key={stat.label}
-                className="flex items-center justify-between rounded-xl border border-black/[0.04] bg-[#f5f5f7]/80 px-4 py-3.5 transition-colors hover:bg-[#f5f5f7]"
+                className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/80 px-4 py-3.5 transition-colors hover:bg-muted"
               >
                 <div className="flex items-center gap-3">
                   <div className={cn("flex h-10 w-10 items-center justify-center rounded-[10px]", stat.bg)}>
                     <stat.icon className={cn("h-[18px] w-[18px] stroke-[1.75]", stat.color)} />
                   </div>
-                  <span className="text-[14px] font-medium text-[#1d1d1f]">{stat.label}</span>
+                  <span className="text-[14px] font-medium text-foreground">{stat.label}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[22px] font-semibold tabular-nums tracking-tight text-[#1d1d1f]">
+                  <span className="text-[22px] font-semibold tabular-nums tracking-tight text-foreground">
                     {stat.value}
                   </span>
                   <ArrowUpRight className="h-4 w-4 text-[#c7c7cc]" strokeWidth={1.75} />

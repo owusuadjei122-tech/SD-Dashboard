@@ -148,7 +148,7 @@ export function GlobalSearch() {
   return (
     <div ref={searchRef} className="relative w-full max-w-xl">
       <div className="relative">
-        <Search className="absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#86868b]" strokeWidth={1.75} />
+        <Search className="absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" strokeWidth={1.75} />
         <input
           ref={inputRef}
           type="search"
@@ -161,9 +161,9 @@ export function GlobalSearch() {
           aria-expanded={isOpen}
           aria-autocomplete="list"
           role="combobox"
-          className="h-10 w-full rounded-[10px] border border-black/[0.08] bg-black/[0.04] pl-10 pr-20 text-[14px] text-[#1d1d1f] placeholder:text-[#86868b] outline-none transition focus:border-[#0071e3]/40 focus:bg-white focus:ring-2 focus:ring-[#0071e3]/15"
+          className="h-10 w-full rounded-[10px] border border-border bg-muted pl-10 pr-20 text-[14px] text-foreground placeholder:text-muted-foreground outline-none transition focus:border-[#0071e3]/40 focus:bg-card focus:ring-2 focus:ring-primary/15"
         />
-        <div className="pointer-events-none absolute right-10 top-1/2 hidden -translate-y-1/2 items-center gap-0.5 rounded-md border border-black/[0.08] bg-white/80 px-1.5 py-0.5 text-[10px] font-medium text-[#86868b] sm:flex">
+        <div className="pointer-events-none absolute right-10 top-1/2 hidden -translate-y-1/2 items-center gap-0.5 rounded-md border border-border bg-card/80 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground sm:flex">
           <Command className="h-3 w-3" />
           K
         </div>
@@ -171,7 +171,7 @@ export function GlobalSearch() {
           <button
             type="button"
             onClick={handleClear}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#86868b] transition hover:text-[#1d1d1f]"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition hover:text-foreground"
             aria-label="Clear search"
           >
             <X className="h-4 w-4" strokeWidth={1.75} />
@@ -182,10 +182,10 @@ export function GlobalSearch() {
       {isOpen && (
         <div
           role="listbox"
-          className="absolute top-full z-50 mt-2 max-h-[min(24rem,70vh)] w-full overflow-y-auto rounded-2xl border border-black/[0.08] bg-white/95 shadow-[0_12px_40px_rgba(0,0,0,0.12)] backdrop-blur-xl animate-fade-in"
+          className="absolute top-full z-50 mt-2 max-h-[min(24rem,70vh)] w-full overflow-y-auto rounded-2xl border border-border bg-card/95 shadow-[0_12px_40px_rgba(0,0,0,0.12)] backdrop-blur-xl animate-fade-in"
         >
           {isLoading ? (
-            <div className="p-8 text-center text-[#86868b]">
+            <div className="p-8 text-center text-muted-foreground">
               <div className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-[#0071e3] border-t-transparent" />
               <p className="mt-2 text-[13px]">Searching...</p>
             </div>
@@ -211,7 +211,7 @@ export function GlobalSearch() {
                     onMouseEnter={() => setActiveIndex(index)}
                     className={cn(
                       "flex w-full items-start gap-3 px-4 py-3 text-left transition-colors",
-                      isActive ? "bg-[#0071e3]/[0.06]" : "hover:bg-black/[0.03]"
+                      isActive ? "bg-primary/[0.06]" : "hover:bg-muted"
                     )}
                   >
                     <div
@@ -223,14 +223,14 @@ export function GlobalSearch() {
                       <Icon className="h-4 w-4" strokeWidth={1.75} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[14px] font-medium text-[#1d1d1f]">
+                      <p className="truncate text-[14px] font-medium text-foreground">
                         {result.title}
                       </p>
                       {result.subtitle && (
-                        <p className="truncate text-[12px] text-[#86868b]">{result.subtitle}</p>
+                        <p className="truncate text-[12px] text-muted-foreground">{result.subtitle}</p>
                       )}
                     </div>
-                    <span className="shrink-0 text-[11px] font-medium text-[#86868b]">
+                    <span className="shrink-0 text-[11px] font-medium text-muted-foreground">
                       {typeLabels[result.type]}
                     </span>
                   </button>
@@ -240,8 +240,8 @@ export function GlobalSearch() {
           ) : query.trim().length >= 2 ? (
             <div className="p-8 text-center">
               <Search className="mx-auto mb-3 h-10 w-10 text-[#c7c7cc]" strokeWidth={1.5} />
-              <p className="text-[14px] font-medium text-[#1d1d1f]">No results found</p>
-              <p className="mt-1 text-[12px] text-[#86868b]">Try a product, category, or book title</p>
+              <p className="text-[14px] font-medium text-foreground">No results found</p>
+              <p className="mt-1 text-[12px] text-muted-foreground">Try a product, category, or book title</p>
             </div>
           ) : null}
         </div>

@@ -78,7 +78,7 @@ export function Sidebar() {
       <div className="flex h-20 items-center px-6 border-b border-white/10">
         <Link href="/wear/dashboard" className="flex items-center gap-3 group">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg group-hover:shadow-indigo-500/50 transition-all duration-300">
-            <div className="w-5 h-5 bg-white rounded-md" />
+            <div className="w-5 h-5 bg-card rounded-md" />
           </div>
           <div>
             <h1 className="font-bold text-xl tracking-tight">SelfDiscovery</h1>

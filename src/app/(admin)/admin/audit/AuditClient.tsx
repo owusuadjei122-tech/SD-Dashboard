@@ -94,8 +94,8 @@ export function AuditClient({ initialPage }: { initialPage: AuditPage }) {
         </div>
       )}
 
-      <div className="rounded-3xl border border-black/[0.06] bg-white shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-black/[0.06] p-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="rounded-3xl border border-border bg-card shadow-sm">
+        <div className="flex flex-col gap-3 border-b border-border p-4 lg:flex-row lg:items-center lg:justify-between">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -103,12 +103,12 @@ export function AuditClient({ initialPage }: { initialPage: AuditPage }) {
             }}
             className="relative max-w-md flex-1"
           >
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86868b]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by person or action"
-              className="h-10 w-full rounded-xl border border-black/[0.08] bg-[#f5f5f7] pl-10 pr-3 text-sm text-[#1d1d1f] outline-none focus:border-[#0071e3]/40 focus:ring-2 focus:ring-[#0071e3]/15"
+              className="h-10 w-full rounded-xl border border-border bg-muted pl-10 pr-3 text-sm text-foreground outline-none focus:border-[#0071e3]/40 focus:ring-2 focus:ring-primary/15"
             />
           </form>
 
@@ -119,7 +119,7 @@ export function AuditClient({ initialPage }: { initialPage: AuditPage }) {
                 setAction(e.target.value);
                 load(0, e.target.value);
               }}
-              className="h-10 rounded-xl border border-black/[0.08] bg-white px-3 text-sm text-[#1d1d1f] outline-none focus:border-[#0071e3]/40 focus:ring-2 focus:ring-[#0071e3]/15"
+              className="h-10 rounded-xl border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-[#0071e3]/40 focus:ring-2 focus:ring-primary/15"
             >
               <option value="all">All actions</option>
               {page.actions.map((value) => (
@@ -138,7 +138,7 @@ export function AuditClient({ initialPage }: { initialPage: AuditPage }) {
 
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm">
-            <thead className="bg-[#fafafa] text-[12px] uppercase tracking-wide text-[#86868b]">
+            <thead className="bg-[#fafafa] text-[12px] uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="px-5 py-3 font-semibold">When</th>
                 <th className="px-5 py-3 font-semibold">Action</th>
@@ -150,15 +150,15 @@ export function AuditClient({ initialPage }: { initialPage: AuditPage }) {
             <tbody>
               {page.rows.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-5 py-12 text-center text-[#86868b]">
+                  <td colSpan={5} className="px-5 py-12 text-center text-muted-foreground">
                     Nothing recorded yet.
                   </td>
                 </tr>
               )}
 
               {page.rows.map((row) => (
-                <tr key={row.id} className="border-t border-black/[0.04]">
-                  <td className="whitespace-nowrap px-5 py-4 text-[#86868b]">
+                <tr key={row.id} className="border-t border-border/60">
+                  <td className="whitespace-nowrap px-5 py-4 text-muted-foreground">
                     {new Date(row.created_at).toLocaleString(undefined, {
                       dateStyle: "medium",
                       timeStyle: "short",
@@ -172,18 +172,18 @@ export function AuditClient({ initialPage }: { initialPage: AuditPage }) {
                     </span>
                   </td>
                   <td className="px-5 py-4">
-                    <p className="text-[#1d1d1f]">{row.actor_name || "System"}</p>
+                    <p className="text-foreground">{row.actor_name || "System"}</p>
                     {row.actor_email && (
-                      <p className="text-[12px] text-[#86868b]">{row.actor_email}</p>
+                      <p className="text-[12px] text-muted-foreground">{row.actor_email}</p>
                     )}
                   </td>
                   <td className="px-5 py-4">
-                    <p className="text-[#1d1d1f]">{row.target_name || "—"}</p>
+                    <p className="text-foreground">{row.target_name || "—"}</p>
                     {row.target_email && (
-                      <p className="text-[12px] text-[#86868b]">{row.target_email}</p>
+                      <p className="text-[12px] text-muted-foreground">{row.target_email}</p>
                     )}
                   </td>
-                  <td className="max-w-xs px-5 py-4 text-[13px] text-[#424245]">
+                  <td className="max-w-xs px-5 py-4 text-[13px] text-foreground/80">
                     {summarise(row) || "—"}
                   </td>
                 </tr>
@@ -192,7 +192,7 @@ export function AuditClient({ initialPage }: { initialPage: AuditPage }) {
           </table>
         </div>
 
-        <div className="flex items-center justify-between border-t border-black/[0.06] px-5 py-4 text-[13px] text-[#86868b]">
+        <div className="flex items-center justify-between border-t border-border px-5 py-4 text-[13px] text-muted-foreground">
           <span>
             {page.total === 0
               ? "No entries"

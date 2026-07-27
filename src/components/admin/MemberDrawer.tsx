@@ -50,8 +50,8 @@ function formatDate(value: string | null) {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="border-t border-black/[0.06] pt-5">
-      <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-[#86868b]">
+    <section className="border-t border-border pt-5">
+      <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-muted-foreground">
         {title}
       </h3>
       {children}
@@ -133,7 +133,7 @@ export function MemberDrawer({
       subtitle={member.email}
       footer={
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[12px] text-[#86868b]">{modulesSummary}</p>
+          <p className="text-[12px] text-muted-foreground">{modulesSummary}</p>
           <button
             type="button"
             disabled={pending}
@@ -163,7 +163,7 @@ export function MemberDrawer({
             <div className="flex flex-wrap items-center gap-2">
               <StatusPill status={member.approval_status} />
               {member.role === "admin" && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#0071e3]/10 px-2.5 py-1 text-[11px] font-semibold text-[#0071e3]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
                   <ShieldCheck className="h-3 w-3" />
                   Administrator
                 </span>
@@ -174,7 +174,7 @@ export function MemberDrawer({
                 </span>
               )}
             </div>
-            <p className="mt-1.5 text-[13px] capitalize text-[#86868b]">
+            <p className="mt-1.5 text-[13px] capitalize text-muted-foreground">
               Signed up with {member.auth_provider} · Joined{" "}
               {new Date(member.created_at).toLocaleDateString()}
             </p>
@@ -192,7 +192,7 @@ export function MemberDrawer({
           </p>
         )}
         {member.rejection_reason && member.approval_status === "rejected" && (
-          <p className="rounded-xl border border-black/[0.06] bg-[#fafafa] px-4 py-3 text-[13px] text-[#424245]">
+          <p className="rounded-xl border border-border bg-[#fafafa] px-4 py-3 text-[13px] text-foreground/80">
             <span className="font-medium">Reason given:</span> {member.rejection_reason}
           </p>
         )}
@@ -272,7 +272,7 @@ export function MemberDrawer({
 
           {showReject && (
             <div className="mt-3 space-y-2">
-              <label htmlFor="reason" className="text-[13px] font-medium text-[#1d1d1f]">
+              <label htmlFor="reason" className="text-[13px] font-medium text-foreground">
                 Reason (included in the email)
               </label>
               <input
@@ -317,22 +317,22 @@ export function MemberDrawer({
                 }
                 className={`rounded-xl px-3.5 py-2 text-[13px] font-medium transition ${
                   member.role === role.id
-                    ? "bg-[#1d1d1f] text-white"
-                    : "bg-white text-[#424245] ring-1 ring-inset ring-black/[0.08] hover:bg-black/[0.03]"
+                    ? "bg-foreground text-background"
+                    : "bg-card text-foreground/80 ring-1 ring-inset ring-border hover:bg-muted"
                 } disabled:opacity-50`}
               >
                 {role.name}
               </button>
             ))}
           </div>
-          <p className="mt-2 text-[12px] text-[#86868b]">
+          <p className="mt-2 text-[12px] text-muted-foreground">
             Administrators can reach every module and this console regardless of the grants below.
           </p>
         </Section>
 
         <Section title="Module access">
           {!member.modules_configured && (
-            <p className="mb-3 rounded-xl border border-black/[0.06] bg-[#fafafa] px-3.5 py-2.5 text-[12px] text-[#424245]">
+            <p className="mb-3 rounded-xl border border-border bg-[#fafafa] px-3.5 py-2.5 text-[12px] text-foreground/80">
               This account has never had modules configured, so it currently sees everything.
               Saving below applies an explicit grant.
             </p>
@@ -346,10 +346,10 @@ export function MemberDrawer({
               {detail.securityEvents.map((event) => (
                 <li
                   key={event.id}
-                  className="flex items-start justify-between gap-3 rounded-xl border border-black/[0.06] px-3.5 py-2.5"
+                  className="flex items-start justify-between gap-3 rounded-xl border border-border px-3.5 py-2.5"
                 >
                   <div className="min-w-0">
-                    <p className="text-[13px] font-medium capitalize text-[#1d1d1f]">
+                    <p className="text-[13px] font-medium capitalize text-foreground">
                       {event.type.replace(/_/g, " ")}
                       {event.is_suspicious && (
                         <span className="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800">
@@ -357,19 +357,19 @@ export function MemberDrawer({
                         </span>
                       )}
                     </p>
-                    <p className="mt-0.5 truncate text-[12px] text-[#86868b]">
+                    <p className="mt-0.5 truncate text-[12px] text-muted-foreground">
                       {[event.browser, event.os, event.ip_address].filter(Boolean).join(" · ") ||
                         "Unknown device"}
                     </p>
                   </div>
-                  <span className="shrink-0 text-[12px] text-[#86868b]">
+                  <span className="shrink-0 text-[12px] text-muted-foreground">
                     {new Date(event.created_at).toLocaleDateString()}
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-[13px] text-[#86868b]">No sign-in activity recorded yet.</p>
+            <p className="text-[13px] text-muted-foreground">No sign-in activity recorded yet.</p>
           )}
         </Section>
 
@@ -378,37 +378,37 @@ export function MemberDrawer({
             <ul className="space-y-1.5">
               {detail.auditTrail.map((entry) => (
                 <li key={entry.id} className="flex items-baseline justify-between gap-3 text-[13px]">
-                  <span className="text-[#424245]">{entry.action.replace(/[._]/g, " ")}</span>
-                  <span className="shrink-0 text-[12px] text-[#86868b]">
+                  <span className="text-foreground/80">{entry.action.replace(/[._]/g, " ")}</span>
+                  <span className="shrink-0 text-[12px] text-muted-foreground">
                     {new Date(entry.created_at).toLocaleDateString()}
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-[13px] text-[#86868b]">Nothing recorded yet.</p>
+            <p className="text-[13px] text-muted-foreground">Nothing recorded yet.</p>
           )}
         </Section>
 
         <Section title="Details">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-[13px]">
             <div>
-              <dt className="text-[#86868b]">Last sign-in</dt>
-              <dd className="mt-0.5 text-[#1d1d1f]">{formatDate(member.last_login_at)}</dd>
+              <dt className="text-muted-foreground">Last sign-in</dt>
+              <dd className="mt-0.5 text-foreground">{formatDate(member.last_login_at)}</dd>
             </div>
             <div>
-              <dt className="text-[#86868b]">Department</dt>
-              <dd className="mt-0.5 text-[#1d1d1f]">{member.department || "—"}</dd>
+              <dt className="text-muted-foreground">Department</dt>
+              <dd className="mt-0.5 text-foreground">{member.department || "—"}</dd>
             </div>
             <div>
-              <dt className="text-[#86868b]">Two-factor</dt>
-              <dd className="mt-0.5 text-[#1d1d1f]">
+              <dt className="text-muted-foreground">Two-factor</dt>
+              <dd className="mt-0.5 text-foreground">
                 {member.mfa_enabled ? "Enabled" : "Not enabled"}
               </dd>
             </div>
             <div>
-              <dt className="text-[#86868b]">Sign-in method</dt>
-              <dd className="mt-0.5 capitalize text-[#1d1d1f]">{member.auth_provider}</dd>
+              <dt className="text-muted-foreground">Sign-in method</dt>
+              <dd className="mt-0.5 capitalize text-foreground">{member.auth_provider}</dd>
             </div>
           </dl>
         </Section>
@@ -454,7 +454,7 @@ export function MemberDrawer({
                 Reset failed attempts
               </button>
             </div>
-            <p className="mt-2 text-[12px] text-[#86868b]">
+            <p className="mt-2 text-[12px] text-muted-foreground">
               Removing access revokes every module and marks the account rejected. The person keeps
               their sign-in credentials but cannot open anything.
             </p>

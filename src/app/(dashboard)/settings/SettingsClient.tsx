@@ -18,6 +18,7 @@ import { SecurityPanel } from "@/components/settings/SecurityPanel";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { resolveAvatar } from "@/lib/rbac/types";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import {
   SUPPORTED_LOCALES,
   getUserLocale,
@@ -202,7 +203,7 @@ export function SettingsClient({
     <div className="flex flex-col gap-8 max-w-6xl mx-auto animate-fade-in">
       {/* Header */}
       <div>
-        <h1 className="text-4xl font-bold tracking-tight bg-gradient-to-r from-[#22333b] to-[#5e503f] bg-clip-text text-transparent">
+        <h1 className="text-4xl font-bold tracking-tight text-foreground">
           Settings
         </h1>
         <p className="text-muted-foreground mt-2 text-lg">
@@ -222,8 +223,8 @@ export function SettingsClient({
                 className={cn(
                   "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200",
                   activeTab === tab.id
-                    ? "bg-gradient-primary text-white shadow-lg"
-                    : "text-slate-600 hover:bg-slate-100"
+                    ? "bg-foreground text-background shadow-lg"
+                    : "text-muted-foreground hover:bg-muted"
                 )}
               >
                 <Icon className="w-5 h-5" />
@@ -252,14 +253,14 @@ export function SettingsClient({
                         className="w-24 h-24 rounded-full object-cover border-4 border-slate-100"
                       />
                     ) : (
-                      <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#22333b] to-[#5e503f] flex items-center justify-center text-3xl font-bold text-white">
+                      <div className="w-24 h-24 rounded-full bg-foreground flex items-center justify-center text-3xl font-bold text-background">
                         {getInitials()}
                       </div>
                     )}
                   </div>
                   <div className="flex gap-3">
                     <label htmlFor="avatar-upload" className="cursor-pointer">
-                      <div className="inline-flex items-center justify-center rounded-xl font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-95 bg-gradient-to-br from-[#22333b] to-[#5e503f] text-white hover:opacity-90 shadow-lg h-11 px-6 py-2 text-sm">
+                      <div className="inline-flex h-11 items-center justify-center rounded-xl bg-foreground px-6 py-2 text-sm font-medium text-background shadow-lg transition hover:opacity-90">
                         <Upload className="w-4 h-4 mr-2" />
                         Upload Avatar
                       </div>
@@ -325,6 +326,15 @@ export function SettingsClient({
                   </p>
                 </div>
 
+                {/* Appearance */}
+                <div className="space-y-2">
+                  <Label className="flex items-center gap-2">Appearance</Label>
+                  <ThemeToggle />
+                  <p className="text-xs text-muted-foreground">
+                    Choose light, dark, or match your device. Saved on this browser.
+                  </p>
+                </div>
+
                 {/* Regional / display locale */}
                 <div className="space-y-2">
                   <Label htmlFor="locale" className="flex items-center gap-2">
@@ -335,7 +345,7 @@ export function SettingsClient({
                     id="locale"
                     value={displayLocale}
                     onChange={(e) => setDisplayLocaleState(e.target.value)}
-                    className="flex h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900"
+                    className="flex h-11 w-full rounded-xl border border-slate-200 bg-card px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900"
                   >
                     {SUPPORTED_LOCALES.map(({ value, label }) => (
                       <option key={value} value={value}>
@@ -381,11 +391,11 @@ export function SettingsClient({
           {/* Security Tab */}
           {activeTab === "security" && (
             <div className="space-y-4">
-              <div className="rounded-2xl border border-black/[0.06] bg-white p-6 shadow-sm">
+              <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h3 className="text-[17px] font-semibold text-[#1d1d1f]">Your role</h3>
-                    <p className="mt-1 text-[13px] text-[#86868b]">
+                    <h3 className="text-[17px] font-semibold text-foreground">Your role</h3>
+                    <p className="mt-1 text-[13px] text-muted-foreground">
                       {profile.role === "admin"
                         ? "You have full access to every module and the admin console."
                         : "Standard access. Contact an administrator to change your role."}
@@ -395,7 +405,7 @@ export function SettingsClient({
                     {profile.role.toUpperCase()}
                   </Badge>
                 </div>
-                <p className="mt-4 text-[12px] text-[#86868b]">
+                <p className="mt-4 text-[12px] text-muted-foreground">
                   Account created {formatDate(profile.created_at)}
                 </p>
               </div>

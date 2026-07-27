@@ -89,15 +89,15 @@ export function InvitationsClient({
         </div>
       )}
 
-      <div className="rounded-3xl border border-black/[0.06] bg-white shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-black/[0.06] p-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="rounded-3xl border border-border bg-card shadow-sm">
+        <div className="flex flex-col gap-3 border-b border-border p-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative max-w-md flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86868b]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by email"
-              className="h-10 w-full rounded-xl border border-black/[0.08] bg-[#f5f5f7] pl-10 pr-3 text-sm text-[#1d1d1f] outline-none focus:border-[#0071e3]/40 focus:ring-2 focus:ring-[#0071e3]/15"
+              className="h-10 w-full rounded-xl border border-border bg-muted pl-10 pr-3 text-sm text-foreground outline-none focus:border-[#0071e3]/40 focus:ring-2 focus:ring-primary/15"
             />
           </div>
 
@@ -109,8 +109,8 @@ export function InvitationsClient({
                 onClick={() => setStatus(filter)}
                 className={`rounded-full px-3 py-1.5 text-[12px] font-semibold capitalize transition ${
                   status === filter
-                    ? "bg-[#1d1d1f] text-white"
-                    : "bg-[#f5f5f7] text-[#424245] hover:bg-black/[0.06]"
+                    ? "bg-foreground text-background"
+                    : "bg-muted text-foreground/80 hover:bg-muted"
                 }`}
               >
                 {filter}
@@ -125,7 +125,7 @@ export function InvitationsClient({
 
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm">
-            <thead className="bg-[#fafafa] text-[12px] uppercase tracking-wide text-[#86868b]">
+            <thead className="bg-[#fafafa] text-[12px] uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="px-5 py-3 font-semibold">Invitee</th>
                 <th className="px-5 py-3 font-semibold">Status</th>
@@ -138,17 +138,17 @@ export function InvitationsClient({
             <tbody>
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-5 py-12 text-center text-[#86868b]">
+                  <td colSpan={6} className="px-5 py-12 text-center text-muted-foreground">
                     No invitations yet. Invite someone to get started.
                   </td>
                 </tr>
               )}
 
               {filtered.map((invite) => (
-                <tr key={invite.id} className="border-t border-black/[0.04]">
+                <tr key={invite.id} className="border-t border-border/60">
                   <td className="px-5 py-4">
-                    <p className="font-medium text-[#1d1d1f]">{invite.email}</p>
-                    <p className="text-[13px] capitalize text-[#86868b]">
+                    <p className="font-medium text-foreground">{invite.email}</p>
+                    <p className="text-[13px] capitalize text-muted-foreground">
                       {invite.role_id.replace(/_/g, " ")}
                     </p>
                   </td>
@@ -158,12 +158,12 @@ export function InvitationsClient({
                   <td className="px-5 py-4">
                     <div className="flex flex-wrap gap-1">
                       {invite.module_ids.length === 0 ? (
-                        <span className="text-[13px] text-[#86868b]">None</span>
+                        <span className="text-[13px] text-muted-foreground">None</span>
                       ) : (
                         invite.module_ids.map((moduleId) => (
                           <span
                             key={moduleId}
-                            className="rounded-md bg-[#f5f5f7] px-2 py-0.5 text-[11px] font-medium text-[#424245]"
+                            className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground/80"
                           >
                             {MODULE_LABELS[moduleId]?.replace("SelfDiscovery ", "") ?? moduleId}
                           </span>
@@ -171,8 +171,8 @@ export function InvitationsClient({
                       )}
                     </div>
                   </td>
-                  <td className="px-5 py-4 text-[#424245]">{invite.invited_by_name || "—"}</td>
-                  <td className="px-5 py-4 text-[#86868b]">
+                  <td className="px-5 py-4 text-foreground/80">{invite.invited_by_name || "—"}</td>
+                  <td className="px-5 py-4 text-muted-foreground">
                     {invite.accepted_at
                       ? `Accepted ${new Date(invite.accepted_at).toLocaleDateString()}`
                       : new Date(invite.expires_at).toLocaleDateString()}
@@ -182,7 +182,7 @@ export function InvitationsClient({
                       <button
                         type="button"
                         onClick={() => copy(invite)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#f5f5f7] px-2.5 py-1.5 text-[12px] font-semibold text-[#424245] transition hover:bg-black/[0.06]"
+                        className="inline-flex items-center gap-1 rounded-lg bg-muted px-2.5 py-1.5 text-[12px] font-semibold text-foreground/80 transition hover:bg-muted"
                       >
                         {copiedId === invite.id ? (
                           <Check className="h-3.5 w-3.5" />
@@ -220,7 +220,7 @@ export function InvitationsClient({
                                 );
                               })
                             }
-                            className="inline-flex items-center gap-1 rounded-lg bg-[#f5f5f7] px-2.5 py-1.5 text-[12px] font-semibold text-[#424245] transition hover:bg-black/[0.06] disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg bg-muted px-2.5 py-1.5 text-[12px] font-semibold text-foreground/80 transition hover:bg-muted disabled:opacity-50"
                           >
                             <RefreshCw className="h-3.5 w-3.5" />
                             Resend

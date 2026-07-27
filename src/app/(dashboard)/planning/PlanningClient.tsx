@@ -139,10 +139,10 @@ export function PlanningClient({
       <header className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
         <div>
           <p className="text-label mb-2">Team Workspace</p>
-          <h1 className="text-[32px] font-semibold leading-[1.1] tracking-tight text-[#1d1d1f] sm:text-[36px]">
+          <h1 className="text-[32px] font-semibold leading-[1.1] tracking-tight text-foreground sm:text-[36px]">
             {titles[view]}
           </h1>
-          <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-[#86868b]">
+          <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-muted-foreground">
             Post plans, assign tasks, share documents, and leave short updates for the team. Everything is saved.
           </p>
         </div>
@@ -185,11 +185,11 @@ export function PlanningClient({
           <div key={stat.label} className="surface-panel p-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[12px] font-medium text-[#86868b]">{stat.label}</p>
-                <p className="mt-2 text-[30px] font-semibold tracking-tight text-[#1d1d1f]">{stat.value}</p>
+                <p className="text-[12px] font-medium text-muted-foreground">{stat.label}</p>
+                <p className="mt-2 text-[30px] font-semibold tracking-tight text-foreground">{stat.value}</p>
               </div>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0071e3]/10">
-                <stat.icon className="h-5 w-5 text-[#0071e3]" strokeWidth={1.75} />
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+                <stat.icon className="h-5 w-5 text-primary" strokeWidth={1.75} />
               </div>
             </div>
           </div>
@@ -222,7 +222,7 @@ function WorkspaceTab({
       onClick={onClick}
       className={cn(
         "inline-flex items-center justify-center gap-2 rounded-[10px] px-4 py-2.5 text-[14px] font-semibold transition",
-        active ? "bg-[#1d1d1f] text-white" : "bg-white text-[#424245] ring-1 ring-black/[0.08] hover:bg-black/[0.03]"
+        active ? "bg-foreground text-background" : "bg-card text-foreground/80 ring-1 ring-border hover:bg-muted"
       )}
     >
       <Icon className="h-4 w-4" />
@@ -265,17 +265,17 @@ function PlansView({
     <section className="grid gap-5 xl:grid-cols-[380px_1fr]">
       <form onSubmit={submit} className="surface-panel h-fit space-y-4 p-5">
         <div>
-          <h2 className="text-[18px] font-semibold text-[#1d1d1f]">Create plan</h2>
-          <p className="mt-1 text-[13px] text-[#86868b]">
+          <h2 className="text-[18px] font-semibold text-foreground">Create plan</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">
             Post a yearly, monthly, weekly, or daily plan for the team to see.
           </p>
         </div>
         <label className="space-y-1.5 block">
-          <span className="text-[13px] font-medium text-[#424245]">Period</span>
+          <span className="text-[13px] font-medium text-foreground/80">Period</span>
           <select
             value={form.period}
             onChange={(e) => setForm((c) => ({ ...c, period: e.target.value as PlanPeriod }))}
-            className="h-10 w-full rounded-[10px] border border-black/[0.08] bg-[#f5f5f7] px-3 text-[14px] outline-none focus:border-[#0071e3]/50 focus:bg-white focus:ring-2 focus:ring-[#0071e3]/15"
+            className="h-10 w-full rounded-[10px] border border-border bg-muted px-3 text-[14px] outline-none focus:border-primary/50 focus:bg-card focus:ring-2 focus:ring-primary/15"
           >
             {periods.map((period) => (
               <option key={period} value={period}>
@@ -295,7 +295,7 @@ function PlansView({
           onChange={(e) => setForm((c) => ({ ...c, body: e.target.value }))}
           placeholder="Goals, agenda, or instructions for the team"
           required
-          className="min-h-[140px] w-full resize-y rounded-[10px] border border-black/[0.08] bg-[#f5f5f7] px-3 py-2 text-[14px] outline-none placeholder:text-[#86868b] focus:border-[#0071e3]/50 focus:bg-white focus:ring-2 focus:ring-[#0071e3]/15"
+          className="min-h-[140px] w-full resize-y rounded-[10px] border border-border bg-muted px-3 py-2 text-[14px] outline-none placeholder:text-muted-foreground focus:border-primary/50 focus:bg-card focus:ring-2 focus:ring-primary/15"
         />
         <Input
           type="date"
@@ -319,8 +319,8 @@ function PlansView({
                 className={cn(
                   "rounded-full px-3 py-1.5 text-[13px] font-semibold transition",
                   periodFilter === period
-                    ? "bg-[#1d1d1f] text-white"
-                    : "bg-[#f5f5f7] text-[#424245] hover:bg-black/[0.06]"
+                    ? "bg-foreground text-background"
+                    : "bg-muted text-foreground/80 hover:bg-muted"
                 )}
               >
                 {period === "all" ? "All" : periodLabels[period]}
@@ -330,7 +330,7 @@ function PlansView({
         </div>
 
         {plans.length === 0 && (
-          <div className="surface-panel p-8 text-center text-[14px] text-[#86868b]">
+          <div className="surface-panel p-8 text-center text-[14px] text-muted-foreground">
             No plans yet. Post the first one for the team.
           </div>
         )}
@@ -341,15 +341,15 @@ function PlansView({
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <div className="mb-3 flex flex-wrap items-center gap-2">
-                    <Badge variant="secondary" className="bg-[#f5f5f7] text-[#424245]">
+                    <Badge variant="secondary" className="bg-muted text-foreground/80">
                       {periodLabels[plan.period]} plan
                     </Badge>
                     <Badge variant="secondary" className="bg-[#eaf8ee] text-[#1f8f46]">
                       {planStatusLabels[plan.status]}
                     </Badge>
                   </div>
-                  <h3 className="text-[18px] font-semibold text-[#1d1d1f]">{plan.title}</h3>
-                  <p className="mt-2 whitespace-pre-line text-[14px] leading-6 text-[#424245]">{plan.body}</p>
+                  <h3 className="text-[18px] font-semibold text-foreground">{plan.title}</h3>
+                  <p className="mt-2 whitespace-pre-line text-[14px] leading-6 text-foreground/80">{plan.body}</p>
                 </div>
                 <Button
                   type="button"
@@ -357,23 +357,23 @@ function PlansView({
                   size="icon"
                   disabled={pending}
                   onClick={() => run(() => deletePlan(plan.id))}
-                  className="text-[#86868b] hover:text-[#ff3b30]"
+                  className="text-muted-foreground hover:text-[#ff3b30]"
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
-              <div className="grid gap-3 border-t border-black/[0.04] pt-4 md:grid-cols-3">
+              <div className="grid gap-3 border-t border-border/60 pt-4 md:grid-cols-3">
                 <SmallInfo icon={CalendarDays} label="Plan date" value={formatDate(plan.plan_date)} />
                 <SmallInfo icon={UsersRound} label="Posted by" value={plan.author_name || "Team"} />
                 <div>
-                  <p className="text-[12px] font-medium text-[#86868b]">Status</p>
+                  <p className="text-[12px] font-medium text-muted-foreground">Status</p>
                   <select
                     value={plan.status}
                     disabled={pending}
                     onChange={(e) =>
                       run(() => updatePlanStatus(plan.id, e.target.value as PlanStatus))
                     }
-                    className="mt-1 h-10 w-full rounded-[10px] border border-black/[0.08] bg-[#f5f5f7] px-3 text-[14px] outline-none focus:border-[#0071e3]/50 focus:bg-white focus:ring-2 focus:ring-[#0071e3]/15"
+                    className="mt-1 h-10 w-full rounded-[10px] border border-border bg-muted px-3 text-[14px] outline-none focus:border-primary/50 focus:bg-card focus:ring-2 focus:ring-primary/15"
                   >
                     {Object.entries(planStatusLabels).map(([value, label]) => (
                       <option key={value} value={value}>
@@ -426,8 +426,8 @@ function TasksView({
     <section className="grid gap-5 xl:grid-cols-[380px_1fr]">
       <form onSubmit={submit} className="surface-panel h-fit space-y-4 p-5">
         <div>
-          <h2 className="text-[18px] font-semibold text-[#1d1d1f]">Assign task</h2>
-          <p className="mt-1 text-[13px] text-[#86868b]">Give someone a clear task by their email.</p>
+          <h2 className="text-[18px] font-semibold text-foreground">Assign task</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">Give someone a clear task by their email.</p>
         </div>
         <Input
           value={form.title}
@@ -439,14 +439,14 @@ function TasksView({
           value={form.description}
           onChange={(e) => setForm((c) => ({ ...c, description: e.target.value }))}
           placeholder="Optional details"
-          className="min-h-[100px] w-full resize-y rounded-[10px] border border-black/[0.08] bg-[#f5f5f7] px-3 py-2 text-[14px] outline-none placeholder:text-[#86868b] focus:border-[#0071e3]/50 focus:bg-white focus:ring-2 focus:ring-[#0071e3]/15"
+          className="min-h-[100px] w-full resize-y rounded-[10px] border border-border bg-muted px-3 py-2 text-[14px] outline-none placeholder:text-muted-foreground focus:border-primary/50 focus:bg-card focus:ring-2 focus:ring-primary/15"
         />
         <label className="space-y-1.5 block">
-          <span className="text-[13px] font-medium text-[#424245]">Assign to</span>
+          <span className="text-[13px] font-medium text-foreground/80">Assign to</span>
           <select
             value={form.assigneeId}
             onChange={(e) => setForm((c) => ({ ...c, assigneeId: e.target.value }))}
-            className="h-10 w-full rounded-[10px] border border-black/[0.08] bg-[#f5f5f7] px-3 text-[14px] outline-none focus:border-[#0071e3]/50 focus:bg-white focus:ring-2 focus:ring-[#0071e3]/15"
+            className="h-10 w-full rounded-[10px] border border-border bg-muted px-3 text-[14px] outline-none focus:border-primary/50 focus:bg-card focus:ring-2 focus:ring-primary/15"
           >
             <option value="">Unassigned</option>
             {data.members.map((member) => (
@@ -457,11 +457,11 @@ function TasksView({
           </select>
         </label>
         <label className="space-y-1.5 block">
-          <span className="text-[13px] font-medium text-[#424245]">Linked plan (optional)</span>
+          <span className="text-[13px] font-medium text-foreground/80">Linked plan (optional)</span>
           <select
             value={form.planId}
             onChange={(e) => setForm((c) => ({ ...c, planId: e.target.value }))}
-            className="h-10 w-full rounded-[10px] border border-black/[0.08] bg-[#f5f5f7] px-3 text-[14px] outline-none focus:border-[#0071e3]/50 focus:bg-white focus:ring-2 focus:ring-[#0071e3]/15"
+            className="h-10 w-full rounded-[10px] border border-border bg-muted px-3 text-[14px] outline-none focus:border-primary/50 focus:bg-card focus:ring-2 focus:ring-primary/15"
           >
             <option value="">No plan</option>
             {data.plans.map((plan) => (
@@ -483,32 +483,32 @@ function TasksView({
       </form>
 
       <div className="surface-panel overflow-hidden">
-        <div className="border-b border-black/[0.04] p-5">
-          <h2 className="text-[18px] font-semibold text-[#1d1d1f]">Team tasks</h2>
-          <p className="mt-1 text-[13px] text-[#86868b]">{data.tasks.length} tasks saved for the team.</p>
+        <div className="border-b border-border/60 p-5">
+          <h2 className="text-[18px] font-semibold text-foreground">Team tasks</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">{data.tasks.length} tasks saved for the team.</p>
         </div>
-        <div className="divide-y divide-black/[0.04]">
+        <div className="divide-y divide-border/60">
           {data.tasks.length === 0 && (
-            <p className="p-8 text-center text-[14px] text-[#86868b]">No tasks yet.</p>
+            <p className="p-8 text-center text-[14px] text-muted-foreground">No tasks yet.</p>
           )}
           {data.tasks.map((task) => (
             <div key={task.id} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
                 <div className="mb-2 flex flex-wrap gap-2">
-                  <Badge variant="secondary" className="bg-[#f5f5f7] text-[#424245]">
+                  <Badge variant="secondary" className="bg-muted text-foreground/80">
                     {taskStatusLabels[task.status]}
                   </Badge>
                   {task.plan_title && (
-                    <Badge variant="secondary" className="bg-[#e8f2ff] text-[#0071e3]">
+                    <Badge variant="secondary" className="bg-[#e8f2ff] text-primary">
                       {task.plan_title}
                     </Badge>
                   )}
                 </div>
-                <h3 className="text-[16px] font-semibold text-[#1d1d1f]">{task.title}</h3>
+                <h3 className="text-[16px] font-semibold text-foreground">{task.title}</h3>
                 {task.description && (
-                  <p className="mt-1 whitespace-pre-line text-[14px] text-[#424245]">{task.description}</p>
+                  <p className="mt-1 whitespace-pre-line text-[14px] text-foreground/80">{task.description}</p>
                 )}
-                <p className="mt-2 text-[12px] text-[#86868b]">
+                <p className="mt-2 text-[12px] text-muted-foreground">
                   {task.assignee_email
                     ? `Assigned to ${task.assignee_name || task.assignee_email}`
                     : "Unassigned"}
@@ -520,7 +520,7 @@ function TasksView({
                   value={task.status}
                   disabled={pending}
                   onChange={(e) => run(() => updateTaskStatus(task.id, e.target.value as TaskStatus))}
-                  className="h-10 rounded-[10px] border border-black/[0.08] bg-[#f5f5f7] px-3 text-[14px] outline-none"
+                  className="h-10 rounded-[10px] border border-border bg-muted px-3 text-[14px] outline-none"
                 >
                   {Object.entries(taskStatusLabels).map(([value, label]) => (
                     <option key={value} value={value}>
@@ -534,7 +534,7 @@ function TasksView({
                   size="icon"
                   disabled={pending}
                   onClick={() => run(() => deleteTask(task.id))}
-                  className="text-[#86868b] hover:text-[#ff3b30]"
+                  className="text-muted-foreground hover:text-[#ff3b30]"
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>
@@ -570,16 +570,16 @@ function DocumentsView({
   return (
     <section className="grid gap-5 xl:grid-cols-[360px_1fr]">
       <div className="surface-panel h-fit p-5">
-        <h2 className="text-[18px] font-semibold text-[#1d1d1f]">Upload document</h2>
-        <p className="mt-1 text-[13px] leading-5 text-[#86868b]">
+        <h2 className="text-[18px] font-semibold text-foreground">Upload document</h2>
+        <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
           Agendas, PDFs, reports, and instructions stay here for everyone with workspace access.
         </p>
-        <label className="mt-5 flex min-h-[180px] cursor-pointer flex-col items-center justify-center rounded-[14px] border border-dashed border-black/[0.16] bg-[#f5f5f7] p-6 text-center transition hover:bg-black/[0.04]">
-          <Upload className="mb-3 h-8 w-8 text-[#86868b]" strokeWidth={1.5} />
-          <span className="text-[14px] font-semibold text-[#1d1d1f]">
+        <label className="mt-5 flex min-h-[180px] cursor-pointer flex-col items-center justify-center rounded-[14px] border border-dashed border-border bg-muted p-6 text-center transition hover:bg-muted">
+          <Upload className="mb-3 h-8 w-8 text-muted-foreground" strokeWidth={1.5} />
+          <span className="text-[14px] font-semibold text-foreground">
             {pending ? "Uploading..." : "Choose files"}
           </span>
-          <span className="mt-1 text-[12px] text-[#86868b]">Up to 20 MB each</span>
+          <span className="mt-1 text-[12px] text-muted-foreground">Up to 20 MB each</span>
           <input
             type="file"
             multiple
@@ -591,13 +591,13 @@ function DocumentsView({
       </div>
 
       <div className="surface-panel overflow-hidden">
-        <div className="border-b border-black/[0.04] p-5">
-          <h2 className="text-[18px] font-semibold text-[#1d1d1f]">Shared documents</h2>
-          <p className="mt-1 text-[13px] text-[#86868b]">{data.documents.length} files available.</p>
+        <div className="border-b border-border/60 p-5">
+          <h2 className="text-[18px] font-semibold text-foreground">Shared documents</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">{data.documents.length} files available.</p>
         </div>
-        <div className="divide-y divide-black/[0.04]">
+        <div className="divide-y divide-border/60">
           {data.documents.length === 0 && (
-            <p className="p-8 text-center text-[14px] text-[#86868b]">No documents uploaded yet.</p>
+            <p className="p-8 text-center text-[14px] text-muted-foreground">No documents uploaded yet.</p>
           )}
           {data.documents.map((doc) => (
             <div
@@ -606,7 +606,7 @@ function DocumentsView({
             >
               <div className="flex min-w-0 items-center gap-3">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e8f2ff]">
-                  <FileText className="h-5 w-5 text-[#0071e3]" />
+                  <FileText className="h-5 w-5 text-primary" />
                 </div>
                 <div className="min-w-0">
                   {doc.url ? (
@@ -614,14 +614,14 @@ function DocumentsView({
                       href={doc.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="truncate text-[15px] font-semibold text-[#0071e3] hover:underline"
+                      className="truncate text-[15px] font-semibold text-primary hover:underline"
                     >
                       {doc.name}
                     </a>
                   ) : (
-                    <p className="truncate text-[15px] font-semibold text-[#1d1d1f]">{doc.name}</p>
+                    <p className="truncate text-[15px] font-semibold text-foreground">{doc.name}</p>
                   )}
-                  <p className="text-[12px] text-[#86868b]">
+                  <p className="text-[12px] text-muted-foreground">
                     {fileSize(doc.size_bytes)} · {formatDate(doc.created_at)} by{" "}
                     {doc.uploader_name || "Team"}
                   </p>
@@ -633,7 +633,7 @@ function DocumentsView({
                 size="icon"
                 disabled={pending}
                 onClick={() => run(() => deleteWorkspaceDocument(doc.id))}
-                className="text-[#86868b] hover:text-[#ff3b30]"
+                className="text-muted-foreground hover:text-[#ff3b30]"
               >
                 <Trash2 className="h-4 w-4" />
               </Button>
@@ -668,8 +668,8 @@ function BoardView({
     <section className="mx-auto grid w-full max-w-3xl gap-5">
       <form onSubmit={submit} className="surface-panel space-y-4 p-5">
         <div>
-          <h2 className="text-[18px] font-semibold text-[#1d1d1f]">Post an update</h2>
-          <p className="mt-1 text-[13px] text-[#86868b]">
+          <h2 className="text-[18px] font-semibold text-foreground">Post an update</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">
             A simple team board — announcements, notes, or quick check-ins.
           </p>
         </div>
@@ -678,7 +678,7 @@ function BoardView({
           onChange={(e) => setBody(e.target.value)}
           placeholder="What should the team know?"
           required
-          className="min-h-[110px] w-full resize-y rounded-[10px] border border-black/[0.08] bg-[#f5f5f7] px-3 py-2 text-[14px] outline-none placeholder:text-[#86868b] focus:border-[#0071e3]/50 focus:bg-white focus:ring-2 focus:ring-[#0071e3]/15"
+          className="min-h-[110px] w-full resize-y rounded-[10px] border border-border bg-muted px-3 py-2 text-[14px] outline-none placeholder:text-muted-foreground focus:border-primary/50 focus:bg-card focus:ring-2 focus:ring-primary/15"
         />
         <Button type="submit" disabled={pending} className="gap-2">
           <Plus className="h-4 w-4" />
@@ -688,7 +688,7 @@ function BoardView({
 
       <div className="space-y-3">
         {data.updates.length === 0 && (
-          <div className="surface-panel p-8 text-center text-[14px] text-[#86868b]">
+          <div className="surface-panel p-8 text-center text-[14px] text-muted-foreground">
             No updates yet. Start the conversation.
           </div>
         )}
@@ -696,13 +696,13 @@ function BoardView({
           <article key={update.id} className="surface-panel p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[13px] font-semibold text-[#1d1d1f]">
+                <p className="text-[13px] font-semibold text-foreground">
                   {update.author_name || "Team"}
-                  <span className="ml-2 font-normal text-[#86868b]">
+                  <span className="ml-2 font-normal text-muted-foreground">
                     {formatDateTime(update.created_at)}
                   </span>
                 </p>
-                <p className="mt-2 whitespace-pre-line text-[15px] leading-6 text-[#424245]">
+                <p className="mt-2 whitespace-pre-line text-[15px] leading-6 text-foreground/80">
                   {update.body}
                 </p>
               </div>
@@ -712,7 +712,7 @@ function BoardView({
                 size="icon"
                 disabled={pending}
                 onClick={() => run(() => deleteUpdate(update.id))}
-                className="text-[#86868b] hover:text-[#ff3b30]"
+                className="text-muted-foreground hover:text-[#ff3b30]"
               >
                 <Trash2 className="h-4 w-4" />
               </Button>
@@ -727,28 +727,28 @@ function BoardView({
 function TeamView({ data }: { data: WorkspaceSnapshot }) {
   return (
     <section className="surface-panel overflow-hidden">
-      <div className="border-b border-black/[0.04] p-5">
-        <h2 className="text-[18px] font-semibold text-[#1d1d1f]">People in the workspace</h2>
-        <p className="mt-1 text-[13px] text-[#86868b]">
+      <div className="border-b border-border/60 p-5">
+        <h2 className="text-[18px] font-semibold text-foreground">People in the workspace</h2>
+        <p className="mt-1 text-[13px] text-muted-foreground">
           Approved members you can assign tasks to. Invite or manage access from Access control.
         </p>
         {data.isAdmin && (
           <Link
             href="/admin/members"
-            className="mt-3 inline-flex text-[13px] font-semibold text-[#0071e3] hover:underline"
+            className="mt-3 inline-flex text-[13px] font-semibold text-primary hover:underline"
           >
             Open Access control →
           </Link>
         )}
       </div>
-      <div className="divide-y divide-black/[0.04]">
+      <div className="divide-y divide-border/60">
         {data.members.map((member) => (
           <div key={member.id} className="flex items-center justify-between gap-4 p-5">
             <div>
-              <h3 className="text-[15px] font-semibold text-[#1d1d1f]">
+              <h3 className="text-[15px] font-semibold text-foreground">
                 {memberLabel(member)}
               </h3>
-              <p className="mt-1 text-[12px] text-[#86868b]">
+              <p className="mt-1 text-[12px] text-muted-foreground">
                 {member.role === "admin" ? "Admin" : "Member"}
               </p>
             </div>
@@ -773,10 +773,10 @@ function SmallInfo({
 }) {
   return (
     <div className="flex gap-3">
-      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-[#86868b]" />
+      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
       <div>
-        <p className="text-[12px] font-medium text-[#86868b]">{label}</p>
-        <p className="text-[14px] font-semibold text-[#1d1d1f]">{value}</p>
+        <p className="text-[12px] font-medium text-muted-foreground">{label}</p>
+        <p className="text-[14px] font-semibold text-foreground">{value}</p>
       </div>
     </div>
   );

@@ -131,10 +131,10 @@ export function NotificationsDropdown() {
         aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
         className={cn(
           "relative rounded-[10px] p-2 transition-colors",
-          isOpen ? "bg-black/[0.05]" : "hover:bg-black/[0.04]"
+          isOpen ? "bg-muted" : "hover:bg-muted"
         )}
       >
-        <Bell className="h-[18px] w-[18px] text-[#424245]" strokeWidth={1.75} />
+        <Bell className="h-[18px] w-[18px] text-foreground/80" strokeWidth={1.75} />
         {unreadCount > 0 && (
           <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#ff3b30] px-1 text-[10px] font-bold text-white">
             {unreadCount}
@@ -147,7 +147,7 @@ export function NotificationsDropdown() {
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
 
           <div className="absolute right-0 mt-2 w-96 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
-            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden backdrop-blur-xl bg-opacity-95 dark:bg-opacity-95">
+            <div className="bg-card dark:bg-slate-900 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden backdrop-blur-xl bg-opacity-95 dark:bg-opacity-95">
               <div className="p-4 border-b border-slate-200 dark:border-slate-800 bg-gradient-to-br from-slate-50 to-white dark:from-slate-800 dark:to-slate-900">
                 <div className="flex items-center justify-between">
                   <div>

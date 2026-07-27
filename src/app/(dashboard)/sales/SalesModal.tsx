@@ -143,10 +143,10 @@ export function SalesModal({ isOpen, onClose, onSubmit, products, initialData }:
           </div>
         </div>
         {formData.quantity && formData.selling_price && (
-          <div className="rounded-xl bg-[#f5f5f7] px-4 py-3">
+          <div className="rounded-xl bg-muted px-4 py-3">
             <div className="flex justify-between text-[13px]">
-              <span className="text-[#86868b]">Total sale</span>
-              <span className="font-semibold tabular-nums text-[#1d1d1f]">
+              <span className="text-muted-foreground">Total sale</span>
+              <span className="font-semibold tabular-nums text-foreground">
                 ${totalSales.toFixed(2)}
               </span>
             </div>

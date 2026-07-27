@@ -11,12 +11,13 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     <button
       ref={ref}
       className={cn(
-        "inline-flex items-center justify-center rounded-[10px] font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]/30 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex items-center justify-center rounded-[10px] font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50",
         {
-          "bg-[#0071e3] text-white shadow-sm hover:bg-[#0077ed] active:scale-[0.98]": variant === "default",
-          "border border-black/[0.1] bg-white text-[#1d1d1f] hover:bg-black/[0.03]": variant === "outline",
-          "text-[#424245] hover:bg-black/[0.05]": variant === "ghost",
-          "bg-[#ff3b30] text-white hover:bg-[#ff453a]": variant === "destructive",
+          "bg-primary text-primary-foreground shadow-sm hover:opacity-90 active:scale-[0.98]":
+            variant === "default",
+          "border border-border bg-card text-foreground hover:bg-muted": variant === "outline",
+          "text-foreground/80 hover:bg-muted": variant === "ghost",
+          "bg-destructive text-destructive-foreground hover:opacity-90": variant === "destructive",
         },
         {
           "h-10 px-4 text-[14px]": size === "default",

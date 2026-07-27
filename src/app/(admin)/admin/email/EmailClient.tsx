@@ -73,11 +73,11 @@ export function EmailClient({
         </div>
       )}
 
-      <section className="rounded-2xl border border-black/[0.06] bg-white p-6 shadow-sm">
+      <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="text-[17px] font-semibold text-[#1d1d1f]">Delivery provider</h2>
-            <p className="mt-1 text-[13px] text-[#86868b]">
+            <h2 className="text-[17px] font-semibold text-foreground">Delivery provider</h2>
+            <p className="mt-1 text-[13px] text-muted-foreground">
               Transactional email for approvals, invitations, and security alerts.
             </p>
           </div>
@@ -99,24 +99,24 @@ export function EmailClient({
 
         <dl className="mt-5 grid gap-4 sm:grid-cols-2">
           <div>
-            <dt className="text-[12px] font-medium uppercase tracking-wide text-[#86868b]">
+            <dt className="text-[12px] font-medium uppercase tracking-wide text-muted-foreground">
               From address
             </dt>
-            <dd className="mt-1 text-[14px] text-[#1d1d1f]">
+            <dd className="mt-1 text-[14px] text-foreground">
               {settings.from || "Not set (EMAIL_FROM)"}
             </dd>
           </div>
           <div>
-            <dt className="text-[12px] font-medium uppercase tracking-wide text-[#86868b]">
+            <dt className="text-[12px] font-medium uppercase tracking-wide text-muted-foreground">
               Links point to
             </dt>
-            <dd className="mt-1 text-[14px] text-[#1d1d1f]">{settings.siteUrl}</dd>
+            <dd className="mt-1 text-[14px] text-foreground">{settings.siteUrl}</dd>
           </div>
         </dl>
 
         {!settings.configured && (
-          <div className="mt-5 rounded-xl border border-black/[0.06] bg-[#fafafa] px-4 py-4 text-[13px] leading-relaxed text-[#424245]">
-            <p className="font-medium text-[#1d1d1f]">To turn delivery on</p>
+          <div className="mt-5 rounded-xl border border-border bg-[#fafafa] px-4 py-4 text-[13px] leading-relaxed text-foreground/80">
+            <p className="font-medium text-foreground">To turn delivery on</p>
             <ol className="mt-2 list-decimal space-y-1 pl-4">
               <li>
                 Create an API key at{" "}
@@ -124,7 +124,7 @@ export function EmailClient({
                   href="https://resend.com/api-keys"
                   target="_blank"
                   rel="noreferrer"
-                  className="font-medium text-[#0071e3] hover:underline"
+                  className="font-medium text-primary hover:underline"
                 >
                   resend.com/api-keys
                 </a>
@@ -147,9 +147,9 @@ export function EmailClient({
         )}
       </section>
 
-      <section className="rounded-2xl border border-black/[0.06] bg-white p-6 shadow-sm">
-        <h2 className="text-[17px] font-semibold text-[#1d1d1f]">Send a test message</h2>
-        <p className="mt-1 text-[13px] text-[#86868b]">
+      <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+        <h2 className="text-[17px] font-semibold text-foreground">Send a test message</h2>
+        <p className="mt-1 text-[13px] text-muted-foreground">
           Confirms the key, the from address, and that mail is actually arriving.
         </p>
 
@@ -187,11 +187,11 @@ export function EmailClient({
         </div>
       </section>
 
-      <section className="rounded-3xl border border-black/[0.06] bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] px-6 py-4">
+      <section className="rounded-3xl border border-border bg-card shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-6 py-4">
           <div>
-            <h2 className="text-[17px] font-semibold text-[#1d1d1f]">Outbox</h2>
-            <p className="mt-0.5 text-[13px] text-[#86868b]">
+            <h2 className="text-[17px] font-semibold text-foreground">Outbox</h2>
+            <p className="mt-0.5 text-[13px] text-muted-foreground">
               Every message the platform has tried to send.
               {failedCount > 0 && ` ${failedCount} failed.`}
               {queuedCount > 0 && ` ${queuedCount} never delivered.`}
@@ -210,7 +210,7 @@ export function EmailClient({
 
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm">
-            <thead className="bg-[#fafafa] text-[12px] uppercase tracking-wide text-[#86868b]">
+            <thead className="bg-[#fafafa] text-[12px] uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="px-5 py-3 font-semibold">Recipient</th>
                 <th className="px-5 py-3 font-semibold">Subject</th>
@@ -223,17 +223,17 @@ export function EmailClient({
             <tbody>
               {outbox.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-5 py-12 text-center text-[#86868b]">
+                  <td colSpan={6} className="px-5 py-12 text-center text-muted-foreground">
                     No messages yet.
                   </td>
                 </tr>
               )}
 
               {outbox.map((row) => (
-                <tr key={row.id} className="border-t border-black/[0.04] align-top">
-                  <td className="px-5 py-4 text-[#1d1d1f]">{row.to_email}</td>
-                  <td className="px-5 py-4 text-[#424245]">{row.subject}</td>
-                  <td className="px-5 py-4 text-[13px] capitalize text-[#86868b]">
+                <tr key={row.id} className="border-t border-border/60 align-top">
+                  <td className="px-5 py-4 text-foreground">{row.to_email}</td>
+                  <td className="px-5 py-4 text-foreground/80">{row.subject}</td>
+                  <td className="px-5 py-4 text-[13px] capitalize text-muted-foreground">
                     {row.template.replace(/_/g, " ")}
                   </td>
                   <td className="px-5 py-4">
@@ -248,7 +248,7 @@ export function EmailClient({
                       </p>
                     )}
                   </td>
-                  <td className="whitespace-nowrap px-5 py-4 text-[13px] text-[#86868b]">
+                  <td className="whitespace-nowrap px-5 py-4 text-[13px] text-muted-foreground">
                     {new Date(row.sent_at || row.created_at).toLocaleString(undefined, {
                       dateStyle: "medium",
                       timeStyle: "short",
@@ -267,7 +267,7 @@ export function EmailClient({
                             else setError(result.error || "Still could not deliver this message.");
                           })
                         }
-                        className="text-[12px] font-semibold text-[#0071e3] hover:underline disabled:opacity-50"
+                        className="text-[12px] font-semibold text-primary hover:underline disabled:opacity-50"
                       >
                         Retry
                       </button>

@@ -25,13 +25,13 @@ import { PROFILE_UPDATED_EVENT } from "@/components/layout/UserProfileDropdown";
 import { validatePassword } from "@/lib/password";
 import { PasswordStrengthMeter } from "@/components/auth/PasswordStrengthMeter";
 
-const cardClass = "rounded-2xl border border-black/[0.06] bg-white p-6 shadow-sm";
+const cardClass = "rounded-2xl border border-border bg-card p-6 shadow-sm";
 const buttonPrimary =
-  "inline-flex items-center justify-center gap-2 rounded-xl bg-[#1d1d1f] px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-xl bg-foreground px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-50";
 const buttonSecondary =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-black/[0.08] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#1d1d1f] transition hover:bg-black/[0.03] disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-[13px] font-semibold text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50";
 const fieldClass =
-  "h-11 w-full rounded-xl border border-black/[0.08] bg-white px-3 text-sm text-[#1d1d1f] outline-none transition focus:border-[#0071e3]/40 focus:ring-2 focus:ring-[#0071e3]/15";
+  "h-11 w-full rounded-xl border border-border bg-card px-3 text-sm text-foreground outline-none transition focus:border-[#0071e3]/40 focus:ring-2 focus:ring-primary/15";
 
 function Toggle({
   checked,
@@ -49,8 +49,8 @@ function Toggle({
   return (
     <div className="flex items-start justify-between gap-4">
       <div>
-        <p className="text-[14px] font-medium text-[#1d1d1f]">{label}</p>
-        <p className="mt-0.5 text-[13px] text-[#86868b]">{description}</p>
+        <p className="text-[14px] font-medium text-foreground">{label}</p>
+        <p className="mt-0.5 text-[13px] text-muted-foreground">{description}</p>
       </div>
       <button
         type="button"
@@ -60,11 +60,11 @@ function Toggle({
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={`relative h-6 w-11 shrink-0 rounded-full transition ${
-          checked ? "bg-[#0071e3]" : "bg-black/15"
+          checked ? "bg-primary" : "bg-black/15"
         } disabled:opacity-50`}
       >
         <span
-          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
+          className={`absolute top-0.5 h-5 w-5 rounded-full bg-card shadow transition-all ${
             checked ? "left-[22px]" : "left-0.5"
           }`}
         />
@@ -210,10 +210,10 @@ export function SecurityPanel({ email }: { email: string }) {
         {loadFailed ? (
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-[14px] font-medium text-[#1d1d1f]">
+              <p className="text-[14px] font-medium text-foreground">
                 Could not load your security settings
               </p>
-              <p className="mt-0.5 text-[13px] text-[#86868b]">
+              <p className="mt-0.5 text-[13px] text-muted-foreground">
                 Check your connection and try again.
               </p>
             </div>
@@ -222,7 +222,7 @@ export function SecurityPanel({ email }: { email: string }) {
             </button>
           </div>
         ) : (
-          <p className="text-sm text-[#86868b]">Loading your security settings...</p>
+          <p className="text-sm text-muted-foreground">Loading your security settings...</p>
         )}
       </div>
     );
@@ -242,8 +242,8 @@ export function SecurityPanel({ email }: { email: string }) {
       )}
 
       <section className={cardClass}>
-        <h3 className="text-[17px] font-semibold text-[#1d1d1f]">Two-factor authentication</h3>
-        <p className="mt-1 text-[13px] text-[#86868b]">
+        <h3 className="text-[17px] font-semibold text-foreground">Two-factor authentication</h3>
+        <p className="mt-1 text-[13px] text-muted-foreground">
           Require a code from your authenticator app in addition to your password.
         </p>
 
@@ -265,18 +265,18 @@ export function SecurityPanel({ email }: { email: string }) {
               <img
                 src={factor.qr}
                 alt="Two-factor QR code"
-                className="h-40 w-40 rounded-xl border border-black/[0.06] bg-white p-2"
+                className="h-40 w-40 rounded-xl border border-border bg-card p-2"
               />
               <div className="flex-1 space-y-3">
-                <p className="text-[13px] text-[#424245]">
+                <p className="text-[13px] text-foreground/80">
                   Scan this with Google Authenticator, 1Password, or any TOTP app. Can&apos;t scan?
                   Enter this key manually:
                 </p>
-                <code className="block break-all rounded-lg bg-[#f5f5f7] px-3 py-2 font-mono text-[12px] text-[#1d1d1f]">
+                <code className="block break-all rounded-lg bg-muted px-3 py-2 font-mono text-[12px] text-foreground">
                   {factor.secret}
                 </code>
                 <div className="space-y-2">
-                  <label htmlFor="totp" className="text-[13px] font-medium text-[#1d1d1f]">
+                  <label htmlFor="totp" className="text-[13px] font-medium text-foreground">
                     Enter the 6-digit code
                   </label>
                   <input
@@ -323,14 +323,14 @@ export function SecurityPanel({ email }: { email: string }) {
       </section>
 
       <section className={cardClass}>
-        <h3 className="text-[17px] font-semibold text-[#1d1d1f]">Password</h3>
-        <p className="mt-1 text-[13px] text-[#86868b]">
+        <h3 className="text-[17px] font-semibold text-foreground">Password</h3>
+        <p className="mt-1 text-[13px] text-muted-foreground">
           Changing your password signs you out of other devices.
         </p>
 
         <form onSubmit={changePassword} className="mt-4 max-w-sm space-y-3">
           <div className="space-y-1.5">
-            <label htmlFor="newPassword" className="text-[13px] font-medium text-[#1d1d1f]">
+            <label htmlFor="newPassword" className="text-[13px] font-medium text-foreground">
               New password
             </label>
             <input
@@ -345,12 +345,12 @@ export function SecurityPanel({ email }: { email: string }) {
             />
           </div>
           {newPassword && (
-            <div className="rounded-xl bg-[#1d1d1f] p-3">
+            <div className="rounded-xl bg-foreground p-3">
               <PasswordStrengthMeter password={newPassword} />
             </div>
           )}
           <div className="space-y-1.5">
-            <label htmlFor="confirmPassword" className="text-[13px] font-medium text-[#1d1d1f]">
+            <label htmlFor="confirmPassword" className="text-[13px] font-medium text-foreground">
               Confirm password
             </label>
             <input
@@ -371,8 +371,8 @@ export function SecurityPanel({ email }: { email: string }) {
 
       <section className={`${cardClass} space-y-5`}>
         <div>
-          <h3 className="text-[17px] font-semibold text-[#1d1d1f]">Preferences</h3>
-          <p className="mt-1 text-[13px] text-[#86868b]">
+          <h3 className="text-[17px] font-semibold text-foreground">Preferences</h3>
+          <p className="mt-1 text-[13px] text-muted-foreground">
             Control notifications and which profile picture the platform shows for {email}.
           </p>
         </div>
@@ -391,9 +391,9 @@ export function SecurityPanel({ email }: { email: string }) {
         />
 
         {(overview.hasGoogleAvatar || overview.hasUploadedAvatar) && (
-          <div className="border-t border-black/[0.06] pt-5">
-            <p className="text-[14px] font-medium text-[#1d1d1f]">Profile picture source</p>
-            <p className="mt-0.5 text-[13px] text-[#86868b]">
+          <div className="border-t border-border pt-5">
+            <p className="text-[14px] font-medium text-foreground">Profile picture source</p>
+            <p className="mt-0.5 text-[13px] text-muted-foreground">
               Choose whether to show your Google picture or the one you uploaded.
             </p>
             <div className="mt-3 flex gap-2">
@@ -412,8 +412,8 @@ export function SecurityPanel({ email }: { email: string }) {
                   }
                   className={`rounded-xl px-3.5 py-2 text-[13px] font-medium transition ${
                     overview.avatarPreference === option
-                      ? "bg-[#1d1d1f] text-white"
-                      : "bg-white text-[#424245] ring-1 ring-inset ring-black/[0.08] hover:bg-black/[0.03]"
+                      ? "bg-foreground text-background"
+                      : "bg-card text-foreground/80 ring-1 ring-inset ring-border hover:bg-muted"
                   } disabled:opacity-40`}
                 >
                   {option === "google" ? "Google picture" : "Uploaded picture"}
@@ -427,8 +427,8 @@ export function SecurityPanel({ email }: { email: string }) {
       <section className={cardClass}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 className="text-[17px] font-semibold text-[#1d1d1f]">Active sessions</h3>
-            <p className="mt-1 text-[13px] text-[#86868b]">
+            <h3 className="text-[17px] font-semibold text-foreground">Active sessions</h3>
+            <p className="mt-1 text-[13px] text-muted-foreground">
               Everywhere your account is currently signed in.
             </p>
           </div>
@@ -444,22 +444,22 @@ export function SecurityPanel({ email }: { email: string }) {
         </div>
 
         {!overview.sessionsSupported ? (
-          <p className="mt-4 text-[13px] text-[#86868b]">
+          <p className="mt-4 text-[13px] text-muted-foreground">
             Per-session details are unavailable on this project. You can still sign out of other
             devices with the button above.
           </p>
         ) : overview.sessions.length === 0 ? (
-          <p className="mt-4 text-[13px] text-[#86868b]">No other sessions.</p>
+          <p className="mt-4 text-[13px] text-muted-foreground">No other sessions.</p>
         ) : (
           <ul className="mt-4 space-y-2">
             {overview.sessions.map((session) => (
               <li
                 key={session.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-black/[0.06] px-4 py-3"
+                className="flex items-center justify-between gap-3 rounded-xl border border-border px-4 py-3"
               >
                 <div className="min-w-0">
-                  <p className="text-[14px] font-medium text-[#1d1d1f]">{session.label}</p>
-                  <p className="text-[12px] text-[#86868b]">
+                  <p className="text-[14px] font-medium text-foreground">{session.label}</p>
+                  <p className="text-[12px] text-muted-foreground">
                     {session.ip ? `${session.ip} · ` : ""}
                     Last active{" "}
                     {new Date(session.updated_at || session.created_at).toLocaleString()}
@@ -490,31 +490,31 @@ export function SecurityPanel({ email }: { email: string }) {
       </section>
 
       <section className={cardClass}>
-        <h3 className="text-[17px] font-semibold text-[#1d1d1f]">Devices</h3>
-        <p className="mt-1 text-[13px] text-[#86868b]">
+        <h3 className="text-[17px] font-semibold text-foreground">Devices</h3>
+        <p className="mt-1 text-[13px] text-muted-foreground">
           Devices that have signed in to your account.
         </p>
 
         {overview.devices.length === 0 ? (
-          <p className="mt-4 text-[13px] text-[#86868b]">No devices recorded yet.</p>
+          <p className="mt-4 text-[13px] text-muted-foreground">No devices recorded yet.</p>
         ) : (
           <ul className="mt-4 space-y-2">
             {overview.devices.map((device) => (
               <li
                 key={device.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-black/[0.06] px-4 py-3"
+                className="flex items-center justify-between gap-3 rounded-xl border border-border px-4 py-3"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   {device.os === "iOS" || device.os === "Android" ? (
-                    <Smartphone className="h-4.5 w-4.5 shrink-0 text-[#86868b]" />
+                    <Smartphone className="h-4.5 w-4.5 shrink-0 text-muted-foreground" />
                   ) : (
-                    <Laptop className="h-4.5 w-4.5 shrink-0 text-[#86868b]" />
+                    <Laptop className="h-4.5 w-4.5 shrink-0 text-muted-foreground" />
                   )}
                   <div className="min-w-0">
-                    <p className="truncate text-[14px] font-medium text-[#1d1d1f]">
+                    <p className="truncate text-[14px] font-medium text-foreground">
                       {device.label || `${device.browser} on ${device.os}`}
                     </p>
-                    <p className="text-[12px] text-[#86868b]">
+                    <p className="text-[12px] text-muted-foreground">
                       Last seen {new Date(device.last_seen_at).toLocaleString()}
                     </p>
                   </div>
@@ -533,7 +533,7 @@ export function SecurityPanel({ email }: { email: string }) {
                       );
                     })
                   }
-                  className="rounded-lg p-1.5 text-[#86868b] transition hover:bg-black/[0.05] hover:text-rose-600 disabled:opacity-50"
+                  className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-muted hover:text-rose-600 disabled:opacity-50"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -544,18 +544,18 @@ export function SecurityPanel({ email }: { email: string }) {
       </section>
 
       <section className={cardClass}>
-        <h3 className="text-[17px] font-semibold text-[#1d1d1f]">Recent security activity</h3>
+        <h3 className="text-[17px] font-semibold text-foreground">Recent security activity</h3>
         {overview.events.length === 0 ? (
-          <p className="mt-4 text-[13px] text-[#86868b]">Nothing recorded yet.</p>
+          <p className="mt-4 text-[13px] text-muted-foreground">Nothing recorded yet.</p>
         ) : (
           <ul className="mt-4 space-y-2">
             {overview.events.map((event) => (
               <li
                 key={event.id}
-                className="flex items-start justify-between gap-3 border-b border-black/[0.04] pb-2.5 last:border-0 last:pb-0"
+                className="flex items-start justify-between gap-3 border-b border-border/60 pb-2.5 last:border-0 last:pb-0"
               >
                 <div className="min-w-0">
-                  <p className="text-[14px] capitalize text-[#1d1d1f]">
+                  <p className="text-[14px] capitalize text-foreground">
                     {event.type.replace(/_/g, " ")}
                     {event.is_suspicious && (
                       <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800">
@@ -564,12 +564,12 @@ export function SecurityPanel({ email }: { email: string }) {
                       </span>
                     )}
                   </p>
-                  <p className="truncate text-[12px] text-[#86868b]">
+                  <p className="truncate text-[12px] text-muted-foreground">
                     {[event.browser, event.os, event.ip_address].filter(Boolean).join(" · ") ||
                       "Unknown device"}
                   </p>
                 </div>
-                <span className="shrink-0 text-[12px] text-[#86868b]">
+                <span className="shrink-0 text-[12px] text-muted-foreground">
                   {new Date(event.created_at).toLocaleString()}
                 </span>
               </li>

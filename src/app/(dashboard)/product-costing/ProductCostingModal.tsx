@@ -110,16 +110,16 @@ export function ProductCostingModal({
           </div>
         </div>
         {formData.cost_price && formData.selling_price && (
-          <div className="space-y-2 rounded-xl bg-[#f5f5f7] px-4 py-3">
+          <div className="space-y-2 rounded-xl bg-muted px-4 py-3">
             <div className="flex justify-between text-[13px]">
-              <span className="text-[#86868b]">Profit per unit</span>
+              <span className="text-muted-foreground">Profit per unit</span>
               <span className="font-semibold tabular-nums text-[#34c759]">
                 ${profit.toFixed(2)}
               </span>
             </div>
             <div className="flex justify-between text-[13px]">
-              <span className="text-[#86868b]">Markup</span>
-              <span className="font-semibold tabular-nums text-[#1d1d1f]">{markup}%</span>
+              <span className="text-muted-foreground">Markup</span>
+              <span className="font-semibold tabular-nums text-foreground">{markup}%</span>
             </div>
           </div>
         )}

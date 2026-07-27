@@ -16,7 +16,7 @@ export function AdminNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="flex flex-wrap gap-1 rounded-2xl border border-black/[0.06] bg-white p-1 shadow-sm">
+    <nav className="flex flex-wrap gap-1 rounded-2xl border border-border bg-card p-1 shadow-sm">
       {TABS.map((tab) => {
         const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
         return (
@@ -25,8 +25,8 @@ export function AdminNav() {
             href={tab.href}
             className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-[13px] font-medium transition ${
               active
-                ? "bg-[#1d1d1f] text-white"
-                : "text-[#424245] hover:bg-black/[0.04] hover:text-[#1d1d1f]"
+                ? "bg-foreground text-background"
+                : "text-foreground/80 hover:bg-muted hover:text-foreground"
             }`}
           >
             <tab.icon className="h-4 w-4" />

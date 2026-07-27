@@ -60,24 +60,24 @@ export function Modal({
         aria-modal="true"
         aria-labelledby="modal-title"
         className={cn(
-          "relative z-10 flex w-full flex-col overflow-hidden rounded-2xl border border-black/[0.08] bg-white shadow-[0_24px_80px_rgba(0,0,0,0.18)] animate-slide-up",
+          "relative z-10 flex w-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-[0_24px_80px_rgba(0,0,0,0.18)] animate-slide-up",
           "max-h-[min(90vh,720px)]",
           sizeClass
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-black/[0.06] px-6 py-5">
+        <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
           <div className="min-w-0">
-            <h2 id="modal-title" className="text-[17px] font-semibold tracking-tight text-[#1d1d1f]">
+            <h2 id="modal-title" className="text-[17px] font-semibold tracking-tight text-foreground">
               {title}
             </h2>
             {description && (
-              <p className="mt-1 text-[13px] leading-relaxed text-[#86868b]">{description}</p>
+              <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{description}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-black/[0.04] text-[#86868b] transition hover:bg-black/[0.08] hover:text-[#1d1d1f]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground transition hover:bg-black/[0.08] hover:text-foreground"
             aria-label="Close"
           >
             <X className="h-4 w-4" strokeWidth={2} />
@@ -87,7 +87,7 @@ export function Modal({
         <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
 
         {footer && (
-          <div className="flex flex-col-reverse gap-2 border-t border-black/[0.06] bg-[#fafafa] px-6 py-4 sm:flex-row sm:justify-end sm:gap-3">
+          <div className="flex flex-col-reverse gap-2 border-t border-border bg-[#fafafa] px-6 py-4 sm:flex-row sm:justify-end sm:gap-3">
             {footer}
           </div>
         )}
@@ -114,7 +114,7 @@ export function ModalFooterActions({
       <button
         type="button"
         onClick={onCancel}
-        className="h-10 rounded-[10px] px-5 text-[14px] font-medium text-[#424245] transition hover:bg-black/[0.05] sm:min-w-[100px]"
+        className="h-10 rounded-[10px] px-5 text-[14px] font-medium text-foreground/80 transition hover:bg-muted sm:min-w-[100px]"
       >
         {cancelLabel}
       </button>
@@ -122,7 +122,7 @@ export function ModalFooterActions({
         type="submit"
         form={formId}
         disabled={isSubmitting}
-        className="h-10 rounded-[10px] bg-[#0071e3] px-5 text-[14px] font-semibold text-white shadow-sm transition hover:bg-[#0077ed] disabled:opacity-50 sm:min-w-[120px]"
+        className="h-10 rounded-[10px] bg-primary px-5 text-[14px] font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-50 sm:min-w-[120px]"
       >
         {isSubmitting ? "Saving…" : submitLabel}
       </button>

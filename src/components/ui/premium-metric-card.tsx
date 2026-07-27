@@ -24,8 +24,8 @@ const gradientToAccent = {
 
 const accentStyles = {
   blue: {
-    icon: "bg-[#0071e3]/10 text-[#0071e3]",
-    dot: "bg-[#0071e3]",
+    icon: "bg-primary/10 text-primary",
+    dot: "bg-primary",
   },
   orange: {
     icon: "bg-[#ff9500]/10 text-[#ff9500]",
@@ -64,7 +64,7 @@ export function PremiumMetricCard({
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <p className="text-label mb-2">{title}</p>
-          <p className="text-[28px] font-semibold leading-none tracking-tight text-[#1d1d1f] tabular-nums">
+          <p className="text-[28px] font-semibold leading-none tracking-tight text-foreground tabular-nums">
             {value}
           </p>
           {trend && (
@@ -76,7 +76,7 @@ export function PremiumMetricCard({
             >
               <span>{trend.isPositive ? "↑" : "↓"}</span>
               <span>{Math.abs(trend.value)}%</span>
-              <span className="font-normal text-[#86868b]">vs last period</span>
+              <span className="font-normal text-muted-foreground">vs last period</span>
             </p>
           )}
         </div>

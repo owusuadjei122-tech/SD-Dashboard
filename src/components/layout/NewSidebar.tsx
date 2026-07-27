@@ -127,21 +127,21 @@ export function NewSidebar({ onNavigate }: NewSidebarProps) {
           : "/settings";
 
   return (
-    <aside className="flex h-full w-full shrink-0 flex-col border-r border-black/[0.06] bg-white shadow-xl lg:shadow-none">
+    <aside className="flex h-full w-full shrink-0 flex-col border-r border-border bg-card shadow-xl lg:shadow-none">
       <div className="flex h-[60px] items-center px-5">
         <Link
           href={homeHref}
           onClick={onNavigate}
           className="flex items-center gap-3 transition-opacity hover:opacity-80"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#1d1d1f] shadow-sm">
-            <div className="h-3.5 w-3.5 rounded-[3px] bg-white" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-foreground text-background shadow-sm">
+            <div className="h-3.5 w-3.5 rounded-[3px] bg-background" />
           </div>
           <div>
-            <p className="text-[15px] font-semibold leading-none tracking-tight text-[#1d1d1f]">
+            <p className="text-[15px] font-semibold leading-none tracking-tight text-foreground">
               {BRAND_NAME}
             </p>
-            <p className="mt-0.5 text-[11px] font-medium text-[#86868b]">{BRAND_TAGLINE}</p>
+            <p className="mt-0.5 text-[11px] font-medium text-muted-foreground">{BRAND_TAGLINE}</p>
           </div>
         </Link>
       </div>
@@ -159,7 +159,7 @@ export function NewSidebar({ onNavigate }: NewSidebarProps) {
                 onClick={() => toggleSection(section.title)}
                 className={cn(
                   "flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-semibold transition-colors",
-                  hasActiveItem ? "text-[#1d1d1f]" : "text-[#86868b] hover:text-[#1d1d1f]"
+                  hasActiveItem ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 <span className="flex items-center gap-2.5">
@@ -168,7 +168,7 @@ export function NewSidebar({ onNavigate }: NewSidebarProps) {
                 </span>
                 <ChevronDown
                   className={cn(
-                    "h-3.5 w-3.5 text-[#86868b] transition-transform duration-200",
+                    "h-3.5 w-3.5 text-muted-foreground transition-transform duration-200",
                     isOpen && "rotate-180"
                   )}
                 />
@@ -192,17 +192,17 @@ export function NewSidebar({ onNavigate }: NewSidebarProps) {
                       className={cn(
                         "group relative flex items-center gap-2.5 rounded-lg py-2 pl-9 pr-2.5 text-[13px] font-medium transition-colors",
                         isActive
-                          ? "bg-[#0071e3]/[0.08] text-[#0071e3]"
-                          : "text-[#424245] hover:bg-black/[0.04] hover:text-[#1d1d1f]"
+                          ? "bg-primary/10 text-primary"
+                          : "text-foreground/80 hover:bg-muted hover:text-foreground"
                       )}
                     >
                       {isActive && (
-                        <span className="absolute left-3 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-full bg-[#0071e3]" />
+                        <span className="absolute left-3 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-full bg-primary" />
                       )}
                       <ItemIcon
                         className={cn(
                           "h-[15px] w-[15px] stroke-[1.75]",
-                          isActive ? "text-[#0071e3]" : "text-[#86868b] group-hover:text-[#1d1d1f]"
+                          isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
                         )}
                       />
                       <span className="truncate">{item.name}</span>
@@ -215,7 +215,7 @@ export function NewSidebar({ onNavigate }: NewSidebarProps) {
         })}
       </nav>
 
-      <div className="space-y-0.5 border-t border-black/[0.06] p-3">
+      <div className="space-y-0.5 border-t border-border p-3">
         {isAdmin && (
           <Link
             href="/admin/members"
@@ -223,8 +223,8 @@ export function NewSidebar({ onNavigate }: NewSidebarProps) {
             className={cn(
               "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors",
               pathname.startsWith("/admin")
-                ? "bg-[#0071e3]/[0.08] text-[#0071e3]"
-                : "text-[#424245] hover:bg-black/[0.04] hover:text-[#1d1d1f]"
+                ? "bg-primary/10 text-primary"
+                : "text-foreground/80 hover:bg-muted hover:text-foreground"
             )}
           >
             <Shield className="h-[15px] w-[15px] stroke-[1.75]" />
@@ -237,8 +237,8 @@ export function NewSidebar({ onNavigate }: NewSidebarProps) {
           className={cn(
             "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors",
             pathname === "/settings"
-              ? "bg-[#0071e3]/[0.08] text-[#0071e3]"
-              : "text-[#424245] hover:bg-black/[0.04] hover:text-[#1d1d1f]"
+              ? "bg-primary/10 text-primary"
+              : "text-foreground/80 hover:bg-muted hover:text-foreground"
           )}
         >
           <Settings className="h-[15px] w-[15px] stroke-[1.75]" />
@@ -247,7 +247,7 @@ export function NewSidebar({ onNavigate }: NewSidebarProps) {
         <form action="/api/auth/signout" method="POST">
           <button
             type="submit"
-            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#424245] transition-colors hover:bg-black/[0.04] hover:text-[#1d1d1f]"
+            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-foreground/80 transition-colors hover:bg-muted hover:text-foreground"
           >
             <LogOut className="h-[15px] w-[15px] stroke-[1.75]" />
             Sign Out

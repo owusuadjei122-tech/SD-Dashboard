@@ -122,15 +122,15 @@ export function RolesClient({ matrix }: { matrix: RoleMatrix }) {
       )}
 
       <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
-        <aside className="rounded-3xl border border-black/[0.06] bg-white p-2 shadow-sm">
+        <aside className="rounded-3xl border border-border bg-card p-2 shadow-sm">
           <div className="flex items-center justify-between px-3 py-2">
-            <p className="text-[12px] font-semibold uppercase tracking-wide text-[#86868b]">
+            <p className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
               Roles
             </p>
             <button
               type="button"
               onClick={() => setCreateOpen(true)}
-              className="rounded-lg p-1 text-[#0071e3] transition hover:bg-[#0071e3]/10"
+              className="rounded-lg p-1 text-primary transition hover:bg-primary/10"
               aria-label="Create role"
             >
               <Plus className="h-4 w-4" />
@@ -145,15 +145,15 @@ export function RolesClient({ matrix }: { matrix: RoleMatrix }) {
                   onClick={() => setSelectedRoleId(role.id)}
                   className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition ${
                     selectedRoleId === role.id
-                      ? "bg-[#1d1d1f] text-white"
-                      : "text-[#424245] hover:bg-black/[0.04]"
+                      ? "bg-foreground text-background"
+                      : "text-foreground/80 hover:bg-muted"
                   }`}
                 >
                   <span className="min-w-0">
                     <span className="block truncate text-[14px] font-medium">{role.name}</span>
                     <span
                       className={`block truncate text-[12px] ${
-                        selectedRoleId === role.id ? "text-white/60" : "text-[#86868b]"
+                        selectedRoleId === role.id ? "text-white/60" : "text-muted-foreground"
                       }`}
                     >
                       {(assignments[role.id] || []).length} permissions
@@ -162,7 +162,7 @@ export function RolesClient({ matrix }: { matrix: RoleMatrix }) {
                   {role.is_system && (
                     <Lock
                       className={`h-3.5 w-3.5 shrink-0 ${
-                        selectedRoleId === role.id ? "text-white/50" : "text-[#86868b]"
+                        selectedRoleId === role.id ? "text-white/50" : "text-muted-foreground"
                       }`}
                     />
                   )}
@@ -172,13 +172,13 @@ export function RolesClient({ matrix }: { matrix: RoleMatrix }) {
           </ul>
         </aside>
 
-        <section className="rounded-3xl border border-black/[0.06] bg-white shadow-sm">
-          <header className="flex flex-wrap items-start justify-between gap-3 border-b border-black/[0.06] px-6 py-5">
+        <section className="rounded-3xl border border-border bg-card shadow-sm">
+          <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-6 py-5">
             <div>
-              <h2 className="text-[17px] font-semibold text-[#1d1d1f]">
+              <h2 className="text-[17px] font-semibold text-foreground">
                 {selectedRole?.name ?? "Select a role"}
               </h2>
-              <p className="mt-0.5 text-[13px] text-[#86868b]">
+              <p className="mt-0.5 text-[13px] text-muted-foreground">
                 {isSuperAdmin
                   ? "Super Admin always holds every permission and cannot be edited."
                   : selectedRole?.description || "Choose what this role can do in each module."}
@@ -208,10 +208,10 @@ export function RolesClient({ matrix }: { matrix: RoleMatrix }) {
             )}
           </header>
 
-          <div className="divide-y divide-black/[0.04]">
+          <div className="divide-y divide-border/60">
             {grouped.map(([moduleId, permissions]) => (
               <div key={moduleId ?? "platform"} className="px-6 py-5">
-                <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-[#86868b]">
+                <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-muted-foreground">
                   {groupLabel(moduleId)}
                 </h3>
                 <div className="grid gap-2 sm:grid-cols-2">
@@ -225,24 +225,24 @@ export function RolesClient({ matrix }: { matrix: RoleMatrix }) {
                         onClick={() => toggle(permission.id)}
                         className={`flex items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition ${
                           isOn
-                            ? "border-[#0071e3]/30 bg-[#0071e3]/[0.04]"
-                            : "border-black/[0.08] bg-white hover:bg-black/[0.02]"
+                            ? "border-[#0071e3]/30 bg-primary/[0.04]"
+                            : "border-border bg-card hover:bg-black/[0.02]"
                         } disabled:cursor-not-allowed disabled:opacity-70`}
                       >
                         <span
                           className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${
                             isOn
-                              ? "border-[#0071e3] bg-[#0071e3] text-white"
-                              : "border-black/20 bg-white"
+                              ? "border-[#0071e3] bg-primary text-white"
+                              : "border-black/20 bg-card"
                           }`}
                         >
                           {isOn && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
                         </span>
                         <span className="min-w-0">
-                          <span className="block text-[14px] font-medium text-[#1d1d1f]">
+                          <span className="block text-[14px] font-medium text-foreground">
                             {permission.description || permission.id}
                           </span>
-                          <span className="block font-mono text-[11px] text-[#86868b]">
+                          <span className="block font-mono text-[11px] text-muted-foreground">
                             {permission.id}
                           </span>
                         </span>
@@ -264,7 +264,7 @@ export function RolesClient({ matrix }: { matrix: RoleMatrix }) {
       >
         <form onSubmit={submitNewRole} className="space-y-4">
           <div className="space-y-2">
-            <label htmlFor="roleName" className="text-[13px] font-medium text-[#1d1d1f]">
+            <label htmlFor="roleName" className="text-[13px] font-medium text-foreground">
               Name
             </label>
             <input
@@ -278,7 +278,7 @@ export function RolesClient({ matrix }: { matrix: RoleMatrix }) {
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="roleDescription" className="text-[13px] font-medium text-[#1d1d1f]">
+            <label htmlFor="roleDescription" className="text-[13px] font-medium text-foreground">
               Description
             </label>
             <input
@@ -291,7 +291,7 @@ export function RolesClient({ matrix }: { matrix: RoleMatrix }) {
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="copyFrom" className="text-[13px] font-medium text-[#1d1d1f]">
+            <label htmlFor="copyFrom" className="text-[13px] font-medium text-foreground">
               Copy permissions from
             </label>
             <select

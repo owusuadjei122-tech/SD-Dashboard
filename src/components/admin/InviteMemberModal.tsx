@@ -102,8 +102,8 @@ export function InviteMemberModal({
             </button>
           </div>
 
-          <p className="text-[13px] text-[#86868b]">
-            Invitation for <span className="font-medium text-[#1d1d1f]">{result.invitation.email}</span>{" "}
+          <p className="text-[13px] text-muted-foreground">
+            Invitation for <span className="font-medium text-foreground">{result.invitation.email}</span>{" "}
             expires {new Date(result.invitation.expires_at).toLocaleDateString()}.
           </p>
 
@@ -119,11 +119,11 @@ export function InviteMemberModal({
       ) : (
         <form onSubmit={submit} className="space-y-5">
           <div className="space-y-2">
-            <label htmlFor="inviteEmail" className="text-[13px] font-medium text-[#1d1d1f]">
+            <label htmlFor="inviteEmail" className="text-[13px] font-medium text-foreground">
               Email address
             </label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86868b]" />
+              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 id="inviteEmail"
                 type="email"
@@ -137,7 +137,7 @@ export function InviteMemberModal({
           </div>
 
           <div className="space-y-2">
-            <span className="text-[13px] font-medium text-[#1d1d1f]">Role in each module</span>
+            <span className="text-[13px] font-medium text-foreground">Role in each module</span>
             <div className="flex flex-wrap gap-1.5">
               {MODULE_ROLES.map((role) => (
                 <button
@@ -150,8 +150,8 @@ export function InviteMemberModal({
                   }}
                   className={`rounded-lg px-3 py-1.5 text-[12px] font-medium transition ${
                     roleId === role.id
-                      ? "bg-[#1d1d1f] text-white"
-                      : "bg-white text-[#424245] ring-1 ring-inset ring-black/[0.08] hover:bg-black/[0.03]"
+                      ? "bg-foreground text-background"
+                      : "bg-card text-foreground/80 ring-1 ring-inset ring-border hover:bg-muted"
                   }`}
                 >
                   {role.name}
@@ -161,7 +161,7 @@ export function InviteMemberModal({
           </div>
 
           <div className="space-y-2">
-            <span className="text-[13px] font-medium text-[#1d1d1f]">Modules</span>
+            <span className="text-[13px] font-medium text-foreground">Modules</span>
             <ModuleAccessEditor
               grants={grants}
               onChange={setGrants}
