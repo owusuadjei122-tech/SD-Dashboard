@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { User, Lock, Bell, Palette, Activity, Save, Upload, Trash2, Globe2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { User, Lock, Bell, Activity, Save, Upload, Trash2, Globe2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -12,9 +13,11 @@ import {
   type UserActivity,
 } from "@/lib/actions/user";
 import { createClient } from "@/lib/supabase/client";
+import { PROFILE_UPDATED_EVENT } from "@/components/layout/UserProfileDropdown";
 import { SecurityPanel } from "@/components/settings/SecurityPanel";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { resolveAvatar } from "@/lib/rbac/types";
 import {
   SUPPORTED_LOCALES,
   getUserLocale,
@@ -42,6 +45,7 @@ export function SettingsClient({
   activityStats,
   initialTab = "profile",
 }: SettingsClientProps) {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
   const [firstName, setFirstName] = useState(profile.first_name || "");
   const [lastName, setLastName] = useState(profile.last_name || "");
@@ -50,7 +54,13 @@ export function SettingsClient({
   const [removeAvatar, setRemoveAvatar] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
-  const [avatarPreview, setAvatarPreview] = useState(profile.avatar_url || "");
+  const initialAvatar =
+    resolveAvatar({
+      avatar_url: profile.avatar_url,
+      google_avatar_url: profile.google_avatar_url ?? null,
+      avatar_source_preference: profile.avatar_source_preference || "platform",
+    }) || "";
+  const [avatarPreview, setAvatarPreview] = useState(initialAvatar);
   const [displayLocale, setDisplayLocaleState] = useState(
     (profile.preferences?.locale as string) || getUserLocale()
   );
@@ -131,6 +141,8 @@ export function SettingsClient({
       }
 
       setDisplayLocale(displayLocale);
+      window.dispatchEvent(new Event(PROFILE_UPDATED_EVENT));
+      router.refresh();
 
       setSaveMessage("Settings saved successfully!");
       setTimeout(() => setSaveMessage(""), 3000);
