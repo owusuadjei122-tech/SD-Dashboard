@@ -8,10 +8,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   updateUserProfile,
-  uploadAvatar,
   type UserProfile,
   type UserActivity,
 } from "@/lib/actions/user";
+import { createClient } from "@/lib/supabase/client";
 import { SecurityPanel } from "@/components/settings/SecurityPanel";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -74,20 +74,50 @@ export function SettingsClient({
     setSaveMessage("");
 
     try {
+      let nextAvatarUrl: string | null | undefined;
+
       if (avatarFile) {
-        const formData = new FormData();
-        formData.set("file", avatarFile);
-        const { url } = await uploadAvatar(formData);
-        setAvatarUrl(url);
-        setAvatarPreview(url);
+        // Upload in the browser so we never hit the Server Action body limit.
+        const supabase = createClient();
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!user) throw new Error("Sign in again to update your profile picture.");
+
+        const ext = (avatarFile.name.split(".").pop() || "jpg")
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, "");
+        const path = `${user.id}/${Date.now()}.${ext || "jpg"}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from("avatars")
+          .upload(path, avatarFile, { contentType: avatarFile.type, upsert: true });
+
+        if (uploadError) {
+          if (/bucket not found|not found/i.test(uploadError.message)) {
+            throw new Error(
+              "Avatar storage is not set up yet. Run supabase/migrations/00000000000007_avatars_storage.sql in the Supabase SQL Editor."
+            );
+          }
+          throw new Error(uploadError.message);
+        }
+
+        const { data } = supabase.storage.from("avatars").getPublicUrl(path);
+        nextAvatarUrl = data.publicUrl;
+        setAvatarUrl(nextAvatarUrl);
+        setAvatarPreview(nextAvatarUrl);
         setAvatarFile(null);
         setRemoveAvatar(false);
+      } else if (removeAvatar) {
+        nextAvatarUrl = null;
       }
 
       await updateUserProfile({
         first_name: firstName,
         last_name: lastName,
-        ...(removeAvatar ? { avatar_url: null, avatar_source_preference: "platform" as const } : {}),
+        ...(nextAvatarUrl !== undefined
+          ? { avatar_url: nextAvatarUrl, avatar_source_preference: "platform" as const }
+          : {}),
         preferences: {
           ...profile.preferences,
           locale: displayLocale,
@@ -105,7 +135,9 @@ export function SettingsClient({
       setSaveMessage("Settings saved successfully!");
       setTimeout(() => setSaveMessage(""), 3000);
     } catch (error) {
-      setSaveMessage(error instanceof Error ? error.message : "Error saving settings. Please try again.");
+      setSaveMessage(
+        error instanceof Error ? error.message : "Error saving settings. Please try again."
+      );
     } finally {
       setIsSaving(false);
     }
