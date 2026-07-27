@@ -21,6 +21,7 @@ import {
   syncMfaState,
   type SecurityOverview,
 } from "@/lib/actions/security";
+import { PROFILE_UPDATED_EVENT } from "@/components/layout/UserProfileDropdown";
 import { validatePassword } from "@/lib/password";
 import { PasswordStrengthMeter } from "@/components/auth/PasswordStrengthMeter";
 
@@ -405,6 +406,7 @@ export function SecurityPanel({ email }: { email: string }) {
                     run(async () => {
                       await setAvatarPreference(option);
                       setOverview((prev) => (prev ? { ...prev, avatarPreference: option } : prev));
+                      window.dispatchEvent(new Event(PROFILE_UPDATED_EVENT));
                       setNotice("Profile picture preference saved.");
                     })
                   }
