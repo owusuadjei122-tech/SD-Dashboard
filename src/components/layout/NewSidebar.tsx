@@ -26,6 +26,8 @@ import {
   UsersRound,
   FolderOpen,
   Shield,
+  CheckSquare,
+  MessageSquareText,
 } from "lucide-react";
 
 interface NavSection {
@@ -44,8 +46,10 @@ const navigation: NavSection[] = [
     icon: ClipboardList,
     items: [
       { name: "Plans", href: "/planning", icon: ClipboardList },
+      { name: "Tasks", href: "/planning/tasks", icon: CheckSquare },
       { name: "Documents", href: "/planning/documents", icon: FolderOpen },
-      { name: "Team Members", href: "/planning/team", icon: UsersRound },
+      { name: "Board", href: "/planning/board", icon: MessageSquareText },
+      { name: "People", href: "/planning/team", icon: UsersRound },
     ],
   },
   {

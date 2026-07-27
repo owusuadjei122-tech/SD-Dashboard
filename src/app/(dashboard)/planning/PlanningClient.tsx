@@ -1,173 +1,85 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { FormEvent, useMemo, useState, useTransition } from "react";
 import {
-  Bell,
   CalendarDays,
-  CheckCircle2,
+  CheckSquare,
   ClipboardList,
   FileText,
   FolderOpen,
-  Mail,
   MessageSquareText,
-  Phone,
   Plus,
-  ShieldCheck,
   Trash2,
   Upload,
-  UserPlus,
   UsersRound,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import {
+  createPlan,
+  createTask,
+  createUpdate,
+  deletePlan,
+  deleteTask,
+  deleteUpdate,
+  deleteWorkspaceDocument,
+  getWorkspaceSnapshot,
+  updatePlanStatus,
+  updateTaskStatus,
+  uploadWorkspaceDocument,
+  type PlanPeriod,
+  type PlanStatus,
+  type TaskStatus,
+  type WorkspaceSnapshot,
+} from "@/lib/actions/workspace";
 
-type WorkspaceView = "plans" | "documents" | "team";
-type PlanPeriod = "Year" | "Month" | "Week" | "Day";
-type MemberAccess = "member" | "admin";
-type PlanStatus = "posted" | "seen" | "working" | "done";
+type WorkspaceView = "plans" | "tasks" | "documents" | "board" | "team";
 
-interface TeamMember {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  role: string;
-  access: MemberAccess;
-  inviteStatus: "pending" | "joined";
-  canAccessWear: boolean;
-  canAccessLibrary: boolean;
-}
+const periods: PlanPeriod[] = ["year", "month", "week", "day"];
 
-interface WorkspacePlan {
-  id: string;
-  period: PlanPeriod;
-  title: string;
-  message: string;
-  ownerId: string;
-  date: string;
-  notifyEmail: boolean;
-  notifySms: boolean;
-  status: PlanStatus;
-  createdAt: string;
-}
-
-interface WorkspaceDocument {
-  id: string;
-  name: string;
-  size: number;
-  type: string;
-  uploadedAt: string;
-  ownerId: string;
-}
-
-interface PlanningClientProps {
-  initialView?: WorkspaceView;
-}
-
-const TEAM_KEY = "sd-simple-team";
-const PLAN_KEY = "sd-simple-plans";
-const DOC_KEY = "sd-simple-documents";
-
-const periods: PlanPeriod[] = ["Year", "Month", "Week", "Day"];
-
-const statusLabels: Record<PlanStatus, string> = {
-  posted: "Posted",
-  seen: "Seen",
-  working: "Working",
-  done: "Done",
+const periodLabels: Record<PlanPeriod, string> = {
+  year: "Year",
+  month: "Month",
+  week: "Week",
+  day: "Day",
 };
 
-const starterTeam: TeamMember[] = [
-  {
-    id: "admin",
-    name: "Workspace Admin",
-    email: "admin@selfdiscovery.com",
-    phone: "",
-    role: "Admin",
-    access: "admin",
-    inviteStatus: "joined",
-    canAccessWear: true,
-    canAccessLibrary: true,
-  },
-  {
-    id: "team",
-    name: "Team Member",
-    email: "team@selfdiscovery.com",
-    phone: "",
-    role: "General team",
-    access: "member",
-    inviteStatus: "pending",
-    canAccessWear: false,
-    canAccessLibrary: false,
-  },
-];
+const planStatusLabels: Record<PlanStatus, string> = {
+  posted: "Posted",
+  active: "In progress",
+  done: "Done",
+  archived: "Archived",
+};
 
-const starterPlans: WorkspacePlan[] = [
-  {
-    id: "year-plan",
-    period: "Year",
-    title: "2026 company direction",
-    message: "Keep the team aligned on the main goals, focus areas, and responsibilities for the year.",
-    ownerId: "admin",
-    date: "2026-12-31",
-    notifyEmail: true,
-    notifySms: false,
-    status: "posted",
-    createdAt: "2026-05-26",
-  },
-  {
-    id: "week-plan",
-    period: "Week",
-    title: "This week priorities",
-    message: "Review the weekly agenda, confirm what you have seen, and update progress on assigned work.",
-    ownerId: "admin",
-    date: "2026-05-29",
-    notifyEmail: true,
-    notifySms: true,
-    status: "working",
-    createdAt: "2026-05-26",
-  },
-];
-
-const starterDocs: WorkspaceDocument[] = [
-  {
-    id: "agenda",
-    name: "Weekly agenda.pdf",
-    size: 240000,
-    type: "application/pdf",
-    uploadedAt: "2026-05-26",
-    ownerId: "admin",
-  },
-];
+const taskStatusLabels: Record<TaskStatus, string> = {
+  todo: "To do",
+  doing: "Doing",
+  done: "Done",
+};
 
 function today() {
   return new Date().toISOString().slice(0, 10);
 }
 
-function id(prefix: string) {
-  return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-}
-
-function readSaved<T>(key: string, fallback: T): T {
-  if (typeof window === "undefined") return fallback;
-
-  try {
-    const saved = window.localStorage.getItem(key);
-    return saved ? (JSON.parse(saved) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function formatDate(value: string) {
+function formatDate(value: string | null) {
   if (!value) return "No date";
   return new Intl.DateTimeFormat(undefined, {
     month: "short",
     day: "numeric",
     year: "numeric",
-  }).format(new Date(`${value}T00:00:00`));
+  }).format(new Date(`${value.slice(0, 10)}T00:00:00`));
+}
+
+function formatDateTime(value: string) {
+  return new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(value));
 }
 
 function fileSize(size: number) {
@@ -176,147 +88,51 @@ function fileSize(size: number) {
   return `${(size / 1000 / 1000).toFixed(1)} MB`;
 }
 
-export function PlanningClient({ initialView = "plans" }: PlanningClientProps) {
+function memberLabel(member: WorkspaceSnapshot["members"][number]) {
+  const name = [member.first_name, member.last_name].filter(Boolean).join(" ").trim();
+  return name ? `${name} (${member.email})` : member.email;
+}
+
+export function PlanningClient({
+  initialView = "plans",
+  initialData,
+  initialError = null,
+}: {
+  initialView?: WorkspaceView;
+  initialData: WorkspaceSnapshot;
+  initialError?: string | null;
+}) {
   const [view, setView] = useState<WorkspaceView>(initialView);
-  const [team, setTeam] = useState<TeamMember[]>([]);
-  const [plans, setPlans] = useState<WorkspacePlan[]>([]);
-  const [documents, setDocuments] = useState<WorkspaceDocument[]>([]);
-  const [periodFilter, setPeriodFilter] = useState<"All" | PlanPeriod>("All");
-  const [planForm, setPlanForm] = useState({
-    period: "Week" as PlanPeriod,
-    title: "",
-    message: "",
-    ownerId: "",
-    date: today(),
-    notifyEmail: true,
-    notifySms: false,
-  });
-  const [memberForm, setMemberForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    role: "",
-    access: "member" as MemberAccess,
-  });
+  const [data, setData] = useState(initialData);
+  const [error, setError] = useState<string | null>(initialError);
+  const [pending, startTransition] = useTransition();
 
-  useEffect(() => {
-    const savedTeam = readSaved<TeamMember[]>(TEAM_KEY, starterTeam);
-    setTeam(savedTeam);
-    setPlans(readSaved<WorkspacePlan[]>(PLAN_KEY, starterPlans));
-    setDocuments(readSaved<WorkspaceDocument[]>(DOC_KEY, starterDocs));
-    setPlanForm((current) => ({ ...current, ownerId: savedTeam[0]?.id ?? "" }));
-  }, []);
-
-  useEffect(() => {
-    if (team.length > 0) window.localStorage.setItem(TEAM_KEY, JSON.stringify(team));
-  }, [team]);
-
-  useEffect(() => {
-    if (plans.length > 0) window.localStorage.setItem(PLAN_KEY, JSON.stringify(plans));
-  }, [plans]);
-
-  useEffect(() => {
-    window.localStorage.setItem(DOC_KEY, JSON.stringify(documents));
-  }, [documents]);
-
-  const teamById = useMemo(() => new Map(team.map((member) => [member.id, member])), [team]);
-  const visiblePlans = useMemo(
-    () =>
-      plans
-        .filter((plan) => periodFilter === "All" || plan.period === periodFilter)
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-    [periodFilter, plans]
-  );
-
-  const addPlan = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!planForm.title.trim() || !planForm.message.trim()) return;
-
-    setPlans((current) => [
-      {
-        id: id("plan"),
-        period: planForm.period,
-        title: planForm.title.trim(),
-        message: planForm.message.trim(),
-        ownerId: planForm.ownerId || team[0]?.id || "",
-        date: planForm.date,
-        notifyEmail: planForm.notifyEmail,
-        notifySms: planForm.notifySms,
-        status: "posted",
-        createdAt: today(),
-      },
-      ...current,
-    ]);
-
-    setPlanForm((current) => ({
-      ...current,
-      period: "Week",
-      title: "",
-      message: "",
-      date: today(),
-    }));
-  };
-
-  const addMember = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!memberForm.name.trim() || !memberForm.email.trim()) return;
-
-    setTeam((current) => [
-      ...current,
-      {
-        id: id("member"),
-        name: memberForm.name.trim(),
-        email: memberForm.email.trim(),
-        phone: memberForm.phone.trim(),
-        role: memberForm.role.trim() || "Team member",
-        access: memberForm.access,
-        inviteStatus: "pending",
-        canAccessWear: memberForm.access === "admin",
-        canAccessLibrary: memberForm.access === "admin",
-      },
-    ]);
-
-    setMemberForm({ name: "", email: "", phone: "", role: "", access: "member" });
-  };
-
-  const addDocuments = (files: FileList | null) => {
-    if (!files) return;
-
-    setDocuments((current) => [
-      ...Array.from(files).map((file) => ({
-        id: id("doc"),
-        name: file.name,
-        size: file.size,
-        type: file.type || "Document",
-        uploadedAt: today(),
-        ownerId: team[0]?.id || "",
-      })),
-      ...current,
-    ]);
-  };
-
-  const updateMember = (memberId: string, patch: Partial<TeamMember>) => {
-    setTeam((current) => current.map((member) => (member.id === memberId ? { ...member, ...patch } : member)));
-  };
-
-  const updatePlan = (planId: string, patch: Partial<WorkspacePlan>) => {
-    setPlans((current) => current.map((plan) => (plan.id === planId ? { ...plan, ...patch } : plan)));
-  };
-
-  const deletePlan = (planId: string) => {
-    setPlans((current) => current.filter((plan) => plan.id !== planId));
-  };
-
-  const deleteDocument = (docId: string) => {
-    setDocuments((current) => current.filter((document) => document.id !== docId));
+  const run = (action: () => Promise<void>) => {
+    startTransition(async () => {
+      try {
+        setError(null);
+        await action();
+        setData(await getWorkspaceSnapshot());
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Something went wrong.");
+      }
+    });
   };
 
   const stats = [
-    { label: "Posted plans", value: plans.length, icon: ClipboardList },
-    { label: "Documents", value: documents.length, icon: FolderOpen },
-    { label: "Team members", value: team.length, icon: UsersRound },
-    { label: "Admins", value: team.filter((member) => member.access === "admin").length, icon: ShieldCheck },
+    { label: "Plans", value: data.plans.length, icon: ClipboardList },
+    { label: "Open tasks", value: data.tasks.filter((t) => t.status !== "done").length, icon: CheckSquare },
+    { label: "Documents", value: data.documents.length, icon: FolderOpen },
+    { label: "People", value: data.members.length, icon: UsersRound },
   ];
+
+  const titles: Record<WorkspaceView, string> = {
+    plans: "Plans",
+    tasks: "Tasks",
+    documents: "Documents",
+    board: "Board",
+    team: "People",
+  };
 
   return (
     <div className="animate-fade-in space-y-7">
@@ -324,18 +140,45 @@ export function PlanningClient({ initialView = "plans" }: PlanningClientProps) {
         <div>
           <p className="text-label mb-2">Team Workspace</p>
           <h1 className="text-[32px] font-semibold leading-[1.1] tracking-tight text-[#1d1d1f] sm:text-[36px]">
-            {view === "plans" ? "Plans" : view === "documents" ? "Documents" : "Team Members"}
+            {titles[view]}
           </h1>
           <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-[#86868b]">
-            A simple place for yearly, monthly, weekly, and daily plans, shared documents, and invited team members.
+            Post plans, assign tasks, share documents, and leave short updates for the team. Everything is saved.
           </p>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <WorkspaceTab active={view === "plans"} onClick={() => setView("plans")} icon={ClipboardList}>Plans</WorkspaceTab>
-          <WorkspaceTab active={view === "documents"} onClick={() => setView("documents")} icon={FolderOpen}>Documents</WorkspaceTab>
-          <WorkspaceTab active={view === "team"} onClick={() => setView("team")} icon={UsersRound}>Team</WorkspaceTab>
+        <div className="flex flex-wrap gap-2">
+          <WorkspaceTab active={view === "plans"} onClick={() => setView("plans")} icon={ClipboardList}>
+            Plans
+          </WorkspaceTab>
+          <WorkspaceTab active={view === "tasks"} onClick={() => setView("tasks")} icon={CheckSquare}>
+            Tasks
+          </WorkspaceTab>
+          <WorkspaceTab active={view === "documents"} onClick={() => setView("documents")} icon={FolderOpen}>
+            Documents
+          </WorkspaceTab>
+          <WorkspaceTab active={view === "board"} onClick={() => setView("board")} icon={MessageSquareText}>
+            Board
+          </WorkspaceTab>
+          <WorkspaceTab active={view === "team"} onClick={() => setView("team")} icon={UsersRound}>
+            People
+          </WorkspaceTab>
         </div>
       </header>
+
+      {error && (
+        <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {error}
+          {/relation .* does not exist|workspace_plans/i.test(error) && (
+            <span className="mt-1 block text-[13px]">
+              Run migration{" "}
+              <code className="rounded bg-red-100 px-1.5 py-0.5 text-[12px]">
+                supabase/migrations/00000000000006_workspace.sql
+              </code>{" "}
+              in the Supabase SQL Editor.
+            </span>
+          )}
+        </div>
+      )}
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => (
@@ -353,34 +196,11 @@ export function PlanningClient({ initialView = "plans" }: PlanningClientProps) {
         ))}
       </section>
 
-      {view === "plans" && (
-        <PlansView
-          team={team}
-          teamById={teamById}
-          form={planForm}
-          setForm={setPlanForm}
-          addPlan={addPlan}
-          plans={visiblePlans}
-          periodFilter={periodFilter}
-          setPeriodFilter={setPeriodFilter}
-          updatePlan={updatePlan}
-          deletePlan={deletePlan}
-        />
-      )}
-
-      {view === "documents" && (
-        <DocumentsView documents={documents} teamById={teamById} addDocuments={addDocuments} deleteDocument={deleteDocument} />
-      )}
-
-      {view === "team" && (
-        <TeamView
-          team={team}
-          form={memberForm}
-          setForm={setMemberForm}
-          addMember={addMember}
-          updateMember={updateMember}
-        />
-      )}
+      {view === "plans" && <PlansView data={data} pending={pending} run={run} />}
+      {view === "tasks" && <TasksView data={data} pending={pending} run={run} />}
+      {view === "documents" && <DocumentsView data={data} pending={pending} run={run} />}
+      {view === "board" && <BoardView data={data} pending={pending} run={run} />}
+      {view === "team" && <TeamView data={data} />}
     </div>
   );
 }
@@ -412,151 +232,156 @@ function WorkspaceTab({
 }
 
 function PlansView({
-  team,
-  teamById,
-  form,
-  setForm,
-  addPlan,
-  plans,
-  periodFilter,
-  setPeriodFilter,
-  updatePlan,
-  deletePlan,
+  data,
+  pending,
+  run,
 }: {
-  team: TeamMember[];
-  teamById: Map<string, TeamMember>;
-  form: {
-    period: PlanPeriod;
-    title: string;
-    message: string;
-    ownerId: string;
-    date: string;
-    notifyEmail: boolean;
-    notifySms: boolean;
-  };
-  setForm: React.Dispatch<React.SetStateAction<{
-    period: PlanPeriod;
-    title: string;
-    message: string;
-    ownerId: string;
-    date: string;
-    notifyEmail: boolean;
-    notifySms: boolean;
-  }>>;
-  addPlan: (event: FormEvent<HTMLFormElement>) => void;
-  plans: WorkspacePlan[];
-  periodFilter: "All" | PlanPeriod;
-  setPeriodFilter: (period: "All" | PlanPeriod) => void;
-  updatePlan: (planId: string, patch: Partial<WorkspacePlan>) => void;
-  deletePlan: (planId: string) => void;
+  data: WorkspaceSnapshot;
+  pending: boolean;
+  run: (action: () => Promise<void>) => void;
 }) {
+  const [periodFilter, setPeriodFilter] = useState<"all" | PlanPeriod>("all");
+  const [form, setForm] = useState({
+    period: "week" as PlanPeriod,
+    title: "",
+    body: "",
+    planDate: today(),
+  });
+
+  const plans = useMemo(
+    () => data.plans.filter((plan) => periodFilter === "all" || plan.period === periodFilter),
+    [data.plans, periodFilter]
+  );
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    run(async () => {
+      await createPlan(form);
+      setForm({ period: "week", title: "", body: "", planDate: today() });
+    });
+  };
+
   return (
     <section className="grid gap-5 xl:grid-cols-[380px_1fr]">
-      <form onSubmit={addPlan} className="surface-panel h-fit space-y-4 p-5">
+      <form onSubmit={submit} className="surface-panel h-fit space-y-4 p-5">
         <div>
           <h2 className="text-[18px] font-semibold text-[#1d1d1f]">Create plan</h2>
-          <p className="mt-1 text-[13px] text-[#86868b]">Admins can post updates for the year, month, week, or day.</p>
+          <p className="mt-1 text-[13px] text-[#86868b]">
+            Post a yearly, monthly, weekly, or daily plan for the team to see.
+          </p>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="space-y-1.5">
-            <span className="text-[13px] font-medium text-[#424245]">Period</span>
-            <select
-              value={form.period}
-              onChange={(event) => setForm((current) => ({ ...current, period: event.target.value as PlanPeriod }))}
-              className="h-10 w-full rounded-[10px] border border-black/[0.08] bg-[#f5f5f7] px-3 text-[14px] outline-none focus:border-[#0071e3]/50 focus:bg-white focus:ring-2 focus:ring-[#0071e3]/15"
-            >
-              {periods.map((period) => <option key={period}>{period}</option>)}
-            </select>
-          </label>
-          <label className="space-y-1.5">
-            <span className="text-[13px] font-medium text-[#424245]">Posted by</span>
-            <select
-              value={form.ownerId}
-              onChange={(event) => setForm((current) => ({ ...current, ownerId: event.target.value }))}
-              className="h-10 w-full rounded-[10px] border border-black/[0.08] bg-[#f5f5f7] px-3 text-[14px] outline-none focus:border-[#0071e3]/50 focus:bg-white focus:ring-2 focus:ring-[#0071e3]/15"
-            >
-              {team.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}
-            </select>
-          </label>
-        </div>
-        <Input value={form.title} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} placeholder="Plan title" />
+        <label className="space-y-1.5 block">
+          <span className="text-[13px] font-medium text-[#424245]">Period</span>
+          <select
+            value={form.period}
+            onChange={(e) => setForm((c) => ({ ...c, period: e.target.value as PlanPeriod }))}
+            className="h-10 w-full rounded-[10px] border border-black/[0.08] bg-[#f5f5f7] px-3 text-[14px] outline-none focus:border-[#0071e3]/50 focus:bg-white focus:ring-2 focus:ring-[#0071e3]/15"
+          >
+            {periods.map((period) => (
+              <option key={period} value={period}>
+                {periodLabels[period]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Input
+          value={form.title}
+          onChange={(e) => setForm((c) => ({ ...c, title: e.target.value }))}
+          placeholder="Plan title"
+          required
+        />
         <textarea
-          value={form.message}
-          onChange={(event) => setForm((current) => ({ ...current, message: event.target.value }))}
-          placeholder="Write the plan, agenda, instruction, or update"
+          value={form.body}
+          onChange={(e) => setForm((c) => ({ ...c, body: e.target.value }))}
+          placeholder="Goals, agenda, or instructions for the team"
+          required
           className="min-h-[140px] w-full resize-y rounded-[10px] border border-black/[0.08] bg-[#f5f5f7] px-3 py-2 text-[14px] outline-none placeholder:text-[#86868b] focus:border-[#0071e3]/50 focus:bg-white focus:ring-2 focus:ring-[#0071e3]/15"
         />
-        <Input type="date" value={form.date} onChange={(event) => setForm((current) => ({ ...current, date: event.target.value }))} />
-        <div className="grid gap-2 sm:grid-cols-2">
-          <label className="flex items-center gap-2 rounded-[10px] bg-[#f5f5f7] px-3 py-2 text-[13px] font-medium text-[#424245]">
-            <input type="checkbox" checked={form.notifyEmail} onChange={(event) => setForm((current) => ({ ...current, notifyEmail: event.target.checked }))} />
-            Email team
-          </label>
-          <label className="flex items-center gap-2 rounded-[10px] bg-[#f5f5f7] px-3 py-2 text-[13px] font-medium text-[#424245]">
-            <input type="checkbox" checked={form.notifySms} onChange={(event) => setForm((current) => ({ ...current, notifySms: event.target.checked }))} />
-            SMS team
-          </label>
-        </div>
-        <Button type="submit" className="w-full gap-2">
+        <Input
+          type="date"
+          value={form.planDate}
+          onChange={(e) => setForm((c) => ({ ...c, planDate: e.target.value }))}
+        />
+        <Button type="submit" disabled={pending} className="w-full gap-2">
           <Plus className="h-4 w-4" />
-          Post plan
+          {pending ? "Saving..." : "Post plan"}
         </Button>
-        <p className="rounded-[10px] bg-[#e8f2ff] p-3 text-[12px] leading-5 text-[#245a93]">
-          Email and SMS are prepared as settings here. The production version will connect these to an email/SMS provider.
-        </p>
       </form>
 
       <div className="space-y-4">
         <div className="surface-panel p-4">
           <div className="flex flex-wrap gap-2">
-            {(["All", ...periods] as const).map((period) => (
+            {(["all", ...periods] as const).map((period) => (
               <button
                 key={period}
                 type="button"
                 onClick={() => setPeriodFilter(period)}
                 className={cn(
                   "rounded-full px-3 py-1.5 text-[13px] font-semibold transition",
-                  periodFilter === period ? "bg-[#1d1d1f] text-white" : "bg-[#f5f5f7] text-[#424245] hover:bg-black/[0.06]"
+                  periodFilter === period
+                    ? "bg-[#1d1d1f] text-white"
+                    : "bg-[#f5f5f7] text-[#424245] hover:bg-black/[0.06]"
                 )}
               >
-                {period}
+                {period === "all" ? "All" : periodLabels[period]}
               </button>
             ))}
           </div>
         </div>
+
+        {plans.length === 0 && (
+          <div className="surface-panel p-8 text-center text-[14px] text-[#86868b]">
+            No plans yet. Post the first one for the team.
+          </div>
+        )}
+
         {plans.map((plan) => (
           <article key={plan.id} className="surface-panel overflow-hidden">
             <div className="space-y-4 p-5">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <div className="mb-3 flex flex-wrap items-center gap-2">
-                    <Badge variant="secondary" className="bg-[#f5f5f7] text-[#424245]">{plan.period} plan</Badge>
-                    <Badge variant="secondary" className="bg-[#eaf8ee] text-[#1f8f46]">{statusLabels[plan.status]}</Badge>
+                    <Badge variant="secondary" className="bg-[#f5f5f7] text-[#424245]">
+                      {periodLabels[plan.period]} plan
+                    </Badge>
+                    <Badge variant="secondary" className="bg-[#eaf8ee] text-[#1f8f46]">
+                      {planStatusLabels[plan.status]}
+                    </Badge>
                   </div>
                   <h3 className="text-[18px] font-semibold text-[#1d1d1f]">{plan.title}</h3>
-                  <p className="mt-2 whitespace-pre-line text-[14px] leading-6 text-[#424245]">{plan.message}</p>
+                  <p className="mt-2 whitespace-pre-line text-[14px] leading-6 text-[#424245]">{plan.body}</p>
                 </div>
-                <Button type="button" variant="ghost" size="icon" onClick={() => deletePlan(plan.id)} className="text-[#86868b] hover:text-[#ff3b30]">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  disabled={pending}
+                  onClick={() => run(() => deletePlan(plan.id))}
+                  className="text-[#86868b] hover:text-[#ff3b30]"
+                >
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
               <div className="grid gap-3 border-t border-black/[0.04] pt-4 md:grid-cols-3">
-                <SmallInfo icon={CalendarDays} label="Plan date" value={formatDate(plan.date)} />
-                <SmallInfo icon={UsersRound} label="Posted by" value={teamById.get(plan.ownerId)?.name ?? "Workspace"} />
+                <SmallInfo icon={CalendarDays} label="Plan date" value={formatDate(plan.plan_date)} />
+                <SmallInfo icon={UsersRound} label="Posted by" value={plan.author_name || "Team"} />
                 <div>
-                  <p className="text-[12px] font-medium text-[#86868b]">Team action</p>
+                  <p className="text-[12px] font-medium text-[#86868b]">Status</p>
                   <select
                     value={plan.status}
-                    onChange={(event) => updatePlan(plan.id, { status: event.target.value as PlanStatus })}
+                    disabled={pending}
+                    onChange={(e) =>
+                      run(() => updatePlanStatus(plan.id, e.target.value as PlanStatus))
+                    }
                     className="mt-1 h-10 w-full rounded-[10px] border border-black/[0.08] bg-[#f5f5f7] px-3 text-[14px] outline-none focus:border-[#0071e3]/50 focus:bg-white focus:ring-2 focus:ring-[#0071e3]/15"
                   >
-                    {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                    {Object.entries(planStatusLabels).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
                   </select>
                 </div>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {plan.notifyEmail && <Badge variant="secondary" className="bg-[#e8f2ff] text-[#0071e3]"><Mail className="mr-1 h-3 w-3" /> Email notice</Badge>}
-                {plan.notifySms && <Badge variant="secondary" className="bg-[#fff4e5] text-[#b76100]"><Phone className="mr-1 h-3 w-3" /> SMS notice</Badge>}
               </div>
             </div>
           </article>
@@ -566,49 +391,250 @@ function PlansView({
   );
 }
 
-function DocumentsView({
-  documents,
-  teamById,
-  addDocuments,
-  deleteDocument,
+function TasksView({
+  data,
+  pending,
+  run,
 }: {
-  documents: WorkspaceDocument[];
-  teamById: Map<string, TeamMember>;
-  addDocuments: (files: FileList | null) => void;
-  deleteDocument: (docId: string) => void;
+  data: WorkspaceSnapshot;
+  pending: boolean;
+  run: (action: () => Promise<void>) => void;
 }) {
+  const [form, setForm] = useState({
+    title: "",
+    description: "",
+    assigneeId: "",
+    planId: "",
+    dueDate: "",
+  });
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    run(async () => {
+      await createTask({
+        title: form.title,
+        description: form.description,
+        assigneeId: form.assigneeId || null,
+        planId: form.planId || null,
+        dueDate: form.dueDate || null,
+      });
+      setForm({ title: "", description: "", assigneeId: "", planId: "", dueDate: "" });
+    });
+  };
+
+  return (
+    <section className="grid gap-5 xl:grid-cols-[380px_1fr]">
+      <form onSubmit={submit} className="surface-panel h-fit space-y-4 p-5">
+        <div>
+          <h2 className="text-[18px] font-semibold text-[#1d1d1f]">Assign task</h2>
+          <p className="mt-1 text-[13px] text-[#86868b]">Give someone a clear task by their email.</p>
+        </div>
+        <Input
+          value={form.title}
+          onChange={(e) => setForm((c) => ({ ...c, title: e.target.value }))}
+          placeholder="Task title"
+          required
+        />
+        <textarea
+          value={form.description}
+          onChange={(e) => setForm((c) => ({ ...c, description: e.target.value }))}
+          placeholder="Optional details"
+          className="min-h-[100px] w-full resize-y rounded-[10px] border border-black/[0.08] bg-[#f5f5f7] px-3 py-2 text-[14px] outline-none placeholder:text-[#86868b] focus:border-[#0071e3]/50 focus:bg-white focus:ring-2 focus:ring-[#0071e3]/15"
+        />
+        <label className="space-y-1.5 block">
+          <span className="text-[13px] font-medium text-[#424245]">Assign to</span>
+          <select
+            value={form.assigneeId}
+            onChange={(e) => setForm((c) => ({ ...c, assigneeId: e.target.value }))}
+            className="h-10 w-full rounded-[10px] border border-black/[0.08] bg-[#f5f5f7] px-3 text-[14px] outline-none focus:border-[#0071e3]/50 focus:bg-white focus:ring-2 focus:ring-[#0071e3]/15"
+          >
+            <option value="">Unassigned</option>
+            {data.members.map((member) => (
+              <option key={member.id} value={member.id}>
+                {memberLabel(member)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="space-y-1.5 block">
+          <span className="text-[13px] font-medium text-[#424245]">Linked plan (optional)</span>
+          <select
+            value={form.planId}
+            onChange={(e) => setForm((c) => ({ ...c, planId: e.target.value }))}
+            className="h-10 w-full rounded-[10px] border border-black/[0.08] bg-[#f5f5f7] px-3 text-[14px] outline-none focus:border-[#0071e3]/50 focus:bg-white focus:ring-2 focus:ring-[#0071e3]/15"
+          >
+            <option value="">No plan</option>
+            {data.plans.map((plan) => (
+              <option key={plan.id} value={plan.id}>
+                {plan.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Input
+          type="date"
+          value={form.dueDate}
+          onChange={(e) => setForm((c) => ({ ...c, dueDate: e.target.value }))}
+        />
+        <Button type="submit" disabled={pending} className="w-full gap-2">
+          <Plus className="h-4 w-4" />
+          {pending ? "Saving..." : "Add task"}
+        </Button>
+      </form>
+
+      <div className="surface-panel overflow-hidden">
+        <div className="border-b border-black/[0.04] p-5">
+          <h2 className="text-[18px] font-semibold text-[#1d1d1f]">Team tasks</h2>
+          <p className="mt-1 text-[13px] text-[#86868b]">{data.tasks.length} tasks saved for the team.</p>
+        </div>
+        <div className="divide-y divide-black/[0.04]">
+          {data.tasks.length === 0 && (
+            <p className="p-8 text-center text-[14px] text-[#86868b]">No tasks yet.</p>
+          )}
+          {data.tasks.map((task) => (
+            <div key={task.id} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-start sm:justify-between">
+              <div className="min-w-0">
+                <div className="mb-2 flex flex-wrap gap-2">
+                  <Badge variant="secondary" className="bg-[#f5f5f7] text-[#424245]">
+                    {taskStatusLabels[task.status]}
+                  </Badge>
+                  {task.plan_title && (
+                    <Badge variant="secondary" className="bg-[#e8f2ff] text-[#0071e3]">
+                      {task.plan_title}
+                    </Badge>
+                  )}
+                </div>
+                <h3 className="text-[16px] font-semibold text-[#1d1d1f]">{task.title}</h3>
+                {task.description && (
+                  <p className="mt-1 whitespace-pre-line text-[14px] text-[#424245]">{task.description}</p>
+                )}
+                <p className="mt-2 text-[12px] text-[#86868b]">
+                  {task.assignee_email
+                    ? `Assigned to ${task.assignee_name || task.assignee_email}`
+                    : "Unassigned"}
+                  {task.due_date ? ` · Due ${formatDate(task.due_date)}` : ""}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <select
+                  value={task.status}
+                  disabled={pending}
+                  onChange={(e) => run(() => updateTaskStatus(task.id, e.target.value as TaskStatus))}
+                  className="h-10 rounded-[10px] border border-black/[0.08] bg-[#f5f5f7] px-3 text-[14px] outline-none"
+                >
+                  {Object.entries(taskStatusLabels).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  disabled={pending}
+                  onClick={() => run(() => deleteTask(task.id))}
+                  className="text-[#86868b] hover:text-[#ff3b30]"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function DocumentsView({
+  data,
+  pending,
+  run,
+}: {
+  data: WorkspaceSnapshot;
+  pending: boolean;
+  run: (action: () => Promise<void>) => void;
+}) {
+  const onUpload = (files: FileList | null) => {
+    if (!files?.length) return;
+    run(async () => {
+      for (const file of Array.from(files)) {
+        const formData = new FormData();
+        formData.set("file", file);
+        await uploadWorkspaceDocument(formData);
+      }
+    });
+  };
+
   return (
     <section className="grid gap-5 xl:grid-cols-[360px_1fr]">
       <div className="surface-panel h-fit p-5">
         <h2 className="text-[18px] font-semibold text-[#1d1d1f]">Upload document</h2>
-        <p className="mt-1 text-[13px] leading-5 text-[#86868b]">Keep agendas, PDFs, reports, and instructions here instead of losing them in WhatsApp chats.</p>
+        <p className="mt-1 text-[13px] leading-5 text-[#86868b]">
+          Agendas, PDFs, reports, and instructions stay here for everyone with workspace access.
+        </p>
         <label className="mt-5 flex min-h-[180px] cursor-pointer flex-col items-center justify-center rounded-[14px] border border-dashed border-black/[0.16] bg-[#f5f5f7] p-6 text-center transition hover:bg-black/[0.04]">
           <Upload className="mb-3 h-8 w-8 text-[#86868b]" strokeWidth={1.5} />
-          <span className="text-[14px] font-semibold text-[#1d1d1f]">Choose files</span>
-          <span className="mt-1 text-[12px] text-[#86868b]">PDF, docs, images, or spreadsheets</span>
-          <input type="file" multiple className="sr-only" onChange={(event) => addDocuments(event.target.files)} />
+          <span className="text-[14px] font-semibold text-[#1d1d1f]">
+            {pending ? "Uploading..." : "Choose files"}
+          </span>
+          <span className="mt-1 text-[12px] text-[#86868b]">Up to 20 MB each</span>
+          <input
+            type="file"
+            multiple
+            disabled={pending}
+            className="sr-only"
+            onChange={(e) => onUpload(e.target.files)}
+          />
         </label>
       </div>
+
       <div className="surface-panel overflow-hidden">
         <div className="border-b border-black/[0.04] p-5">
           <h2 className="text-[18px] font-semibold text-[#1d1d1f]">Shared documents</h2>
-          <p className="mt-1 text-[13px] text-[#86868b]">{documents.length} files available to team members.</p>
+          <p className="mt-1 text-[13px] text-[#86868b]">{data.documents.length} files available.</p>
         </div>
         <div className="divide-y divide-black/[0.04]">
-          {documents.map((document) => (
-            <div key={document.id} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+          {data.documents.length === 0 && (
+            <p className="p-8 text-center text-[14px] text-[#86868b]">No documents uploaded yet.</p>
+          )}
+          {data.documents.map((doc) => (
+            <div
+              key={doc.id}
+              className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between"
+            >
               <div className="flex min-w-0 items-center gap-3">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e8f2ff]">
                   <FileText className="h-5 w-5 text-[#0071e3]" />
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate text-[15px] font-semibold text-[#1d1d1f]">{document.name}</p>
+                  {doc.url ? (
+                    <a
+                      href={doc.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="truncate text-[15px] font-semibold text-[#0071e3] hover:underline"
+                    >
+                      {doc.name}
+                    </a>
+                  ) : (
+                    <p className="truncate text-[15px] font-semibold text-[#1d1d1f]">{doc.name}</p>
+                  )}
                   <p className="text-[12px] text-[#86868b]">
-                    {fileSize(document.size)} · Uploaded {formatDate(document.uploadedAt)} by {teamById.get(document.ownerId)?.name ?? "Workspace"}
+                    {fileSize(doc.size_bytes)} · {formatDate(doc.created_at)} by{" "}
+                    {doc.uploader_name || "Team"}
                   </p>
                 </div>
               </div>
-              <Button type="button" variant="ghost" size="icon" onClick={() => deleteDocument(document.id)} className="text-[#86868b] hover:text-[#ff3b30]">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                disabled={pending}
+                onClick={() => run(() => deleteWorkspaceDocument(doc.id))}
+                className="text-[#86868b] hover:text-[#ff3b30]"
+              >
                 <Trash2 className="h-4 w-4" />
               </Button>
             </div>
@@ -619,83 +645,118 @@ function DocumentsView({
   );
 }
 
-function TeamView({
-  team,
-  form,
-  setForm,
-  addMember,
-  updateMember,
+function BoardView({
+  data,
+  pending,
+  run,
 }: {
-  team: TeamMember[];
-  form: { name: string; email: string; phone: string; role: string; access: MemberAccess };
-  setForm: React.Dispatch<React.SetStateAction<{ name: string; email: string; phone: string; role: string; access: MemberAccess }>>;
-  addMember: (event: FormEvent<HTMLFormElement>) => void;
-  updateMember: (memberId: string, patch: Partial<TeamMember>) => void;
+  data: WorkspaceSnapshot;
+  pending: boolean;
+  run: (action: () => Promise<void>) => void;
 }) {
+  const [body, setBody] = useState("");
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    run(async () => {
+      await createUpdate(body);
+      setBody("");
+    });
+  };
+
   return (
-    <section className="grid gap-5 xl:grid-cols-[380px_1fr]">
-      <form onSubmit={addMember} className="surface-panel h-fit space-y-4 p-5">
+    <section className="mx-auto grid w-full max-w-3xl gap-5">
+      <form onSubmit={submit} className="surface-panel space-y-4 p-5">
         <div>
-          <h2 className="text-[18px] font-semibold text-[#1d1d1f]">Invite team member</h2>
-          <p className="mt-1 text-[13px] leading-5 text-[#86868b]">Only invited team members should be able to sign in and access the workspace.</p>
+          <h2 className="text-[18px] font-semibold text-[#1d1d1f]">Post an update</h2>
+          <p className="mt-1 text-[13px] text-[#86868b]">
+            A simple team board — announcements, notes, or quick check-ins.
+          </p>
         </div>
-        <Input value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} placeholder="Full name" />
-        <Input type="email" value={form.email} onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} placeholder="Email address" />
-        <Input value={form.phone} onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))} placeholder="Phone for SMS" />
-        <Input value={form.role} onChange={(event) => setForm((current) => ({ ...current, role: event.target.value }))} placeholder="Role" />
-        <select
-          value={form.access}
-          onChange={(event) => setForm((current) => ({ ...current, access: event.target.value as MemberAccess }))}
-          className="h-10 w-full rounded-[10px] border border-black/[0.08] bg-[#f5f5f7] px-3 text-[14px] outline-none focus:border-[#0071e3]/50 focus:bg-white focus:ring-2 focus:ring-[#0071e3]/15"
-        >
-          <option value="member">Team workspace only</option>
-          <option value="admin">Admin access</option>
-        </select>
-        <Button type="submit" className="w-full gap-2">
-          <UserPlus className="h-4 w-4" />
-          Send invite
+        <textarea
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          placeholder="What should the team know?"
+          required
+          className="min-h-[110px] w-full resize-y rounded-[10px] border border-black/[0.08] bg-[#f5f5f7] px-3 py-2 text-[14px] outline-none placeholder:text-[#86868b] focus:border-[#0071e3]/50 focus:bg-white focus:ring-2 focus:ring-[#0071e3]/15"
+        />
+        <Button type="submit" disabled={pending} className="gap-2">
+          <Plus className="h-4 w-4" />
+          {pending ? "Posting..." : "Post update"}
         </Button>
       </form>
 
-      <div className="surface-panel overflow-hidden">
-        <div className="border-b border-black/[0.04] p-5">
-          <h2 className="text-[18px] font-semibold text-[#1d1d1f]">Team access</h2>
-          <p className="mt-1 text-[13px] text-[#86868b]">Workspace is for all team members. Wear and Library can be limited to admins or assigned people.</p>
-        </div>
-        <div className="divide-y divide-black/[0.04]">
-          {team.map((member) => (
-            <div key={member.id} className="grid gap-4 p-5 lg:grid-cols-[1fr_220px]">
+      <div className="space-y-3">
+        {data.updates.length === 0 && (
+          <div className="surface-panel p-8 text-center text-[14px] text-[#86868b]">
+            No updates yet. Start the conversation.
+          </div>
+        )}
+        {data.updates.map((update) => (
+          <article key={update.id} className="surface-panel p-5">
+            <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-[16px] font-semibold text-[#1d1d1f]">{member.name}</h3>
-                  <Badge variant="secondary" className={cn(member.inviteStatus === "joined" ? "bg-[#eaf8ee] text-[#1f8f46]" : "bg-[#fff4e5] text-[#b76100]")}>
-                    {member.inviteStatus === "joined" ? "Joined" : "Invite pending"}
-                  </Badge>
-                  <Badge variant="secondary" className="bg-[#f5f5f7] text-[#424245]">{member.access === "admin" ? "Admin" : "Team member"}</Badge>
-                </div>
-                <p className="mt-1 text-[13px] text-[#86868b]">{member.role}</p>
-                <div className="mt-3 flex flex-wrap gap-3 text-[12px] text-[#86868b]">
-                  <span className="inline-flex items-center gap-1.5"><Mail className="h-3.5 w-3.5" />{member.email}</span>
-                  {member.phone && <span className="inline-flex items-center gap-1.5"><Phone className="h-3.5 w-3.5" />{member.phone}</span>}
-                </div>
+                <p className="text-[13px] font-semibold text-[#1d1d1f]">
+                  {update.author_name || "Team"}
+                  <span className="ml-2 font-normal text-[#86868b]">
+                    {formatDateTime(update.created_at)}
+                  </span>
+                </p>
+                <p className="mt-2 whitespace-pre-line text-[15px] leading-6 text-[#424245]">
+                  {update.body}
+                </p>
               </div>
-              <div className="space-y-2">
-                <label className="flex items-center justify-between gap-3 rounded-[10px] bg-[#f5f5f7] px-3 py-2 text-[13px] font-medium text-[#424245]">
-                  Wear
-                  <input type="checkbox" checked={member.canAccessWear} onChange={(event) => updateMember(member.id, { canAccessWear: event.target.checked })} />
-                </label>
-                <label className="flex items-center justify-between gap-3 rounded-[10px] bg-[#f5f5f7] px-3 py-2 text-[13px] font-medium text-[#424245]">
-                  Library
-                  <input type="checkbox" checked={member.canAccessLibrary} onChange={(event) => updateMember(member.id, { canAccessLibrary: event.target.checked })} />
-                </label>
-                <Button type="button" variant="outline" size="sm" onClick={() => updateMember(member.id, { inviteStatus: "joined" })} className="w-full gap-2">
-                  <CheckCircle2 className="h-4 w-4" />
-                  Mark joined
-                </Button>
-              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                disabled={pending}
+                onClick={() => run(() => deleteUpdate(update.id))}
+                className="text-[#86868b] hover:text-[#ff3b30]"
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
             </div>
-          ))}
-        </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function TeamView({ data }: { data: WorkspaceSnapshot }) {
+  return (
+    <section className="surface-panel overflow-hidden">
+      <div className="border-b border-black/[0.04] p-5">
+        <h2 className="text-[18px] font-semibold text-[#1d1d1f]">People in the workspace</h2>
+        <p className="mt-1 text-[13px] text-[#86868b]">
+          Approved members you can assign tasks to. Invite or manage access from Access control.
+        </p>
+        {data.isAdmin && (
+          <Link
+            href="/admin/members"
+            className="mt-3 inline-flex text-[13px] font-semibold text-[#0071e3] hover:underline"
+          >
+            Open Access control →
+          </Link>
+        )}
+      </div>
+      <div className="divide-y divide-black/[0.04]">
+        {data.members.map((member) => (
+          <div key={member.id} className="flex items-center justify-between gap-4 p-5">
+            <div>
+              <h3 className="text-[15px] font-semibold text-[#1d1d1f]">
+                {memberLabel(member)}
+              </h3>
+              <p className="mt-1 text-[12px] text-[#86868b]">
+                {member.role === "admin" ? "Admin" : "Member"}
+              </p>
+            </div>
+            <Badge variant="secondary" className="bg-[#eaf8ee] text-[#1f8f46]">
+              Approved
+            </Badge>
+          </div>
+        ))}
       </div>
     </section>
   );

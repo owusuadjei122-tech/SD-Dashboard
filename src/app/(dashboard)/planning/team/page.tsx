@@ -1,5 +1,6 @@
 import { trackActivity } from "@/lib/actions/user";
 import { PlanningClient } from "../PlanningClient";
+import { loadWorkspaceOrEmpty } from "../load";
 
 export const dynamic = "force-dynamic";
 
@@ -10,5 +11,6 @@ export default async function PlanningTeamPage() {
     description: "Viewed planner team members",
   });
 
-  return <PlanningClient initialView="team" />;
+  const { data, error } = await loadWorkspaceOrEmpty();
+  return <PlanningClient initialView="team" initialData={data} initialError={error} />;
 }

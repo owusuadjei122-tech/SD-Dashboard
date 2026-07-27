@@ -40,8 +40,8 @@ export function GoogleSignInButton({
         options: {
           redirectTo: callback,
           queryParams: {
-            access_type: "offline",
-            prompt: "consent",
+            // Let returning users pick an account without forcing consent every time.
+            prompt: "select_account",
           },
         },
       });
