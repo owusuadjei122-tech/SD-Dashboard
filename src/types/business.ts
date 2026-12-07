@@ -42,10 +42,24 @@ export interface LibraryBook {
   author: string;
   category: string;
   isbn: string | null;
+  cost_price: number;
+  selling_price: number;
   quantity: number;
   available_copies: number;
   created_at: string;
   updated_at: string;
+}
+
+export interface LibrarySale {
+  id: string;
+  book_id: string;
+  book_title: string;
+  date: string;
+  quantity: number;
+  buyer_name: string | null;
+  cost_price: number;
+  selling_price: number;
+  created_at: string;
 }
 
 export interface LibraryBorrow {

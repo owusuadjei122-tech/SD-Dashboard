@@ -2,7 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
-import type { LibraryBook, LibraryBorrow, LibraryExpense } from "@/types/business";
+import type { LibraryBook, LibraryBorrow, LibraryExpense, LibrarySale } from "@/types/business";
 
 // BOOKS
 export async function getLibraryBooks() {
@@ -37,30 +37,58 @@ export async function createLibraryBook(formData: {
   category: string;
   isbn?: string;
   quantity: number;
+  cost_price: number;
+  selling_price: number;
 }) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("library_books")
-    .insert([{ ...formData, available_copies: formData.quantity }])
+    .insert([{
+      ...formData,
+      isbn: formData.isbn?.trim() || null,
+      category: formData.category?.trim() || "General",
+      available_copies: formData.quantity,
+    }])
     .select()
     .single();
 
   if (error) throw error;
   revalidatePath("/library");
+  revalidatePath("/library/dashboard");
+  revalidatePath("/library/books");
+  revalidatePath("/library/product-costing");
+  revalidatePath("/library/sales");
   return data;
 }
 
 export async function updateLibraryBook(id: string, formData: Partial<LibraryBook>) {
   const supabase = await createClient();
+  const update = { ...formData };
+  if (typeof update.isbn === "string") update.isbn = update.isbn.trim() || null;
+  if (typeof update.category === "string") update.category = update.category.trim() || "General";
+  if (typeof update.quantity === "number") {
+    const { data: current, error: currentError } = await supabase
+      .from("library_books")
+      .select("quantity, available_copies")
+      .eq("id", id)
+      .single();
+    if (currentError) throw currentError;
+    const borrowed = current.quantity - current.available_copies;
+    update.available_copies = Math.max(0, update.quantity - borrowed);
+  }
   const { data, error } = await supabase
     .from("library_books")
-    .update(formData)
+    .update(update)
     .eq("id", id)
     .select()
     .single();
 
   if (error) throw error;
   revalidatePath("/library");
+  revalidatePath("/library/dashboard");
+  revalidatePath("/library/books");
+  revalidatePath("/library/product-costing");
+  revalidatePath("/library/sales");
   return data;
 }
 
@@ -70,6 +98,49 @@ export async function deleteLibraryBook(id: string) {
 
   if (error) throw error;
   revalidatePath("/library");
+  revalidatePath("/library/dashboard");
+  revalidatePath("/library/books");
+  revalidatePath("/library/product-costing");
+}
+
+// BOOK SALES
+export async function getLibrarySales(): Promise<LibrarySale[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("library_sales")
+    .select("*")
+    .order("date", { ascending: false })
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return (data ?? []) as LibrarySale[];
+}
+
+export async function createLibrarySale(input: {
+  book_id: string;
+  date: string;
+  quantity: number;
+  selling_price: number;
+  buyer_name?: string;
+}): Promise<LibrarySale> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .rpc("record_library_sale", {
+      p_book_id: input.book_id,
+      p_date: input.date,
+      p_quantity: input.quantity,
+      p_selling_price: input.selling_price,
+      p_buyer_name: input.buyer_name?.trim() || null,
+    })
+    .single();
+
+  if (error) throw new Error(error.message);
+  revalidatePath("/library");
+  revalidatePath("/library/dashboard");
+  revalidatePath("/library/sales");
+  revalidatePath("/library/inventory");
+  revalidatePath("/library/books");
+  return data as LibrarySale;
 }
 
 // BORROWS

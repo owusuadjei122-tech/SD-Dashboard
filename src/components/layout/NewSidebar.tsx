@@ -70,6 +70,8 @@ const navigation: NavSection[] = [
     items: [
       { name: "Library Dashboard", href: "/library/dashboard", icon: LayoutDashboard },
       { name: "Add Books", href: "/library/books", icon: Plus },
+      { name: "Product Costing & Pricing", href: "/library/product-costing", icon: DollarSign },
+      { name: "Sales Record", href: "/library/sales", icon: ShoppingCart },
       { name: "Inventory", href: "/library/inventory", icon: Package },
       { name: "Expenses", href: "/library/expenses", icon: Receipt },
       { name: "Reports", href: "/library/reports", icon: FileText },

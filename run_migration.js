@@ -1,28 +1,28 @@
-const fs = require('fs');
-const { Client } = require('pg');
-const path = require('path');
+const fs = require("node:fs");
+const path = require("node:path");
+const { Client } = require("pg");
 
-const connectionString = 'postgresql://postgres:Selfdiscovery0680!@@db.wzwqtgcoezkblkhsggbg.supabase.co:5432/postgres';
+const connectionString = process.env.SUPABASE_DB_URL;
+if (!connectionString) {
+  throw new Error("Set SUPABASE_DB_URL before running a migration.");
+}
 
-const client = new Client({
-  connectionString,
-  ssl: { rejectUnauthorized: false }
-});
+const migrationName = process.argv[2] || "00000000000003_library_book_sales.sql";
+const migrationPath = path.join(__dirname, "supabase", "migrations", migrationName);
+const sql = fs.readFileSync(migrationPath, "utf8");
+const client = new Client({ connectionString, ssl: { rejectUnauthorized: false } });
 
 async function runMigration() {
   try {
     await client.connect();
-    console.log("Connected to Supabase PostgreSQL database!");
-
-    const migrationPath = path.join(__dirname, 'supabase', 'migrations', '00000000000000_init.sql');
-    const sql = fs.readFileSync(migrationPath, 'utf8');
-
-    console.log("Running migration script...");
+    await client.query("BEGIN");
     await client.query(sql);
-
-    console.log("Migration applied successfully! Tables created.");
-  } catch (err) {
-    console.error("Error running migration:", err);
+    await client.query("COMMIT");
+    console.log(`Applied ${migrationName}`);
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => undefined);
+    console.error(`Failed to apply ${migrationName}:`, error);
+    process.exitCode = 1;
   } finally {
     await client.end();
   }

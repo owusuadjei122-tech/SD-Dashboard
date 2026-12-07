@@ -25,6 +25,10 @@ interface LibraryBook {
   available_copies: number;
   borrowed_copies: number;
   status: string;
+  category: string;
+  isbn: string | null;
+  cost_price: number;
+  selling_price: number;
 }
 
 interface LibraryBooksClientProps {
@@ -42,13 +46,13 @@ export function LibraryBooksClient({ initialBooks }: LibraryBooksClientProps) {
     book.author.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const handleAddBook = async (data: any) => {
+  const handleAddBook = async (data: { title: string; author: string; category: string; isbn: string; quantity: number; cost_price: number; selling_price: number }) => {
     const newBook = await createLibraryBook(data);
-    setBooks([{ ...newBook, borrowed_copies: 0, status: 'Available' }, ...books]);
+    setBooks([{ ...newBook, borrowed_copies: 0, status: newBook.available_copies > 0 ? "Available" : "Unavailable" }, ...books]);
     setIsModalOpen(false);
   };
 
-  const handleEditBook = async (data: any) => {
+  const handleEditBook = async (data: { title: string; author: string; category: string; isbn: string; quantity: number; cost_price: number; selling_price: number }) => {
     if (!editingBook) return;
     const updated = await updateLibraryBook(editingBook.id, data);
     setBooks(books.map((b) => (b.id === updated.id ? { ...updated, borrowed_copies: editingBook.borrowed_copies, status: editingBook.status } : b)));
@@ -95,6 +99,8 @@ export function LibraryBooksClient({ initialBooks }: LibraryBooksClientProps) {
             <TableRow>
               <TableHead>Title</TableHead>
               <TableHead>Author</TableHead>
+              <TableHead className="text-right">Cost</TableHead>
+              <TableHead className="text-right">Price</TableHead>
               <TableHead className="text-right">Quantity</TableHead>
               <TableHead className="text-right">Available</TableHead>
               <TableHead className="text-right">Borrowed</TableHead>
@@ -105,7 +111,7 @@ export function LibraryBooksClient({ initialBooks }: LibraryBooksClientProps) {
           <TableBody>
             {filteredBooks.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
+                <TableCell colSpan={9} className="text-center text-muted-foreground py-8">
                   No books found. Add your first book to get started.
                 </TableCell>
               </TableRow>
@@ -114,6 +120,8 @@ export function LibraryBooksClient({ initialBooks }: LibraryBooksClientProps) {
                 <TableRow key={book.id}>
                   <TableCell className="font-medium">{book.title}</TableCell>
                   <TableCell>{book.author}</TableCell>
+                  <TableCell className="text-right">${Number(book.cost_price ?? 0).toFixed(2)}</TableCell>
+                  <TableCell className="text-right">${Number(book.selling_price ?? 0).toFixed(2)}</TableCell>
                   <TableCell className="text-right">{book.quantity}</TableCell>
                   <TableCell className="text-right">{book.available_copies}</TableCell>
                   <TableCell className="text-right">{book.borrowed_copies}</TableCell>

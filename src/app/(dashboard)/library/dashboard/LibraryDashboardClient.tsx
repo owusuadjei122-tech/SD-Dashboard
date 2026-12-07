@@ -1,6 +1,7 @@
 "use client";
 
-import { Book, Users, DollarSign, Package } from "lucide-react";
+import Link from "next/link";
+import { Book, Users, DollarSign, Package, ShoppingCart, Tags } from "lucide-react";
 import { PremiumMetricCard } from "@/components/ui/premium-metric-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -38,17 +39,27 @@ interface LibraryExpense {
   amount: number;
 }
 
+interface LibrarySale {
+  id: string;
+  book_title: string;
+  date: string;
+  quantity: number;
+  selling_price: number;
+}
+
 interface LibraryDashboardClientProps {
   books: LibraryBook[];
   borrows: LibraryBorrow[];
   expenses: LibraryExpense[];
+  sales: LibrarySale[];
 }
 
-export function LibraryDashboardClient({ books, borrows, expenses }: LibraryDashboardClientProps) {
+export function LibraryDashboardClient({ books, borrows, expenses, sales }: LibraryDashboardClientProps) {
   const totalBooks = books.reduce((sum, book) => sum + book.quantity, 0);
   const availableBooks = books.reduce((sum, book) => sum + book.available_copies, 0);
   const borrowedBooks = books.reduce((sum, book) => sum + book.borrowed_copies, 0);
   const totalExpenses = expenses.reduce((sum, expense) => sum + Number(expense.amount), 0);
+  const totalSales = sales.reduce((sum, sale) => sum + Number(sale.quantity) * Number(sale.selling_price), 0);
 
   const recentBorrows = borrows.slice(0, 5);
 
@@ -65,7 +76,7 @@ export function LibraryDashboardClient({ books, borrows, expenses }: LibraryDash
       </div>
 
       {/* Metrics Grid */}
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <PremiumMetricCard
           title="Total Books"
           value={totalBooks}
@@ -83,6 +94,12 @@ export function LibraryDashboardClient({ books, borrows, expenses }: LibraryDash
           value={borrowedBooks}
           icon={Users}
           gradient="accent"
+        />
+        <PremiumMetricCard
+          title="Book Sales"
+          value={`$${totalSales.toFixed(2)}`}
+          icon={ShoppingCart}
+          gradient="warm"
         />
         <PremiumMetricCard
           title="Total Expenses"
@@ -127,6 +144,31 @@ export function LibraryDashboardClient({ books, borrows, expenses }: LibraryDash
                 </p>
               )}
             </div>
+          </CardContent>
+        </Card>
+
+        <Card className="card-hover">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <ShoppingCart className="h-5 w-5 text-primary" />
+              Recent Book Sales
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader><TableRow><TableHead>Date</TableHead><TableHead>Book</TableHead><TableHead className="text-right">Total</TableHead></TableRow></TableHeader>
+              <TableBody>
+                {sales.slice(0, 5).length === 0 ? (
+                  <TableRow><TableCell colSpan={3} className="py-8 text-center text-muted-foreground">No book sales yet</TableCell></TableRow>
+                ) : sales.slice(0, 5).map((sale) => (
+                  <TableRow key={sale.id}>
+                    <TableCell>{new Date(`${sale.date}T00:00:00`).toLocaleDateString()}</TableCell>
+                    <TableCell className="font-medium">{sale.book_title}</TableCell>
+                    <TableCell className="text-right">${(Number(sale.quantity) * Number(sale.selling_price)).toFixed(2)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </CardContent>
         </Card>
 
@@ -181,8 +223,9 @@ export function LibraryDashboardClient({ books, borrows, expenses }: LibraryDash
       </div>
 
       {/* Quick Actions */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card className="card-hover cursor-pointer" onClick={() => window.location.href = '/library/books'}>
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+        <Link href="/library/books" className="block">
+        <Card className="card-hover h-full cursor-pointer">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center">
@@ -194,9 +237,17 @@ export function LibraryDashboardClient({ books, borrows, expenses }: LibraryDash
               </div>
             </div>
           </CardContent>
-        </Card>
+        </Card></Link>
 
-        <Card className="card-hover cursor-pointer" onClick={() => window.location.href = '/library/inventory'}>
+        <Link href="/library/product-costing" className="block"><Card className="card-hover h-full cursor-pointer">
+          <CardContent className="p-6"><div className="flex items-center gap-4"><div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#0071e3] text-white"><Tags className="h-6 w-6" /></div><div><p className="font-semibold">Costing & Pricing</p><p className="text-sm text-muted-foreground">Manage book prices and margins</p></div></div></CardContent>
+        </Card></Link>
+
+        <Link href="/library/sales" className="block"><Card className="card-hover h-full cursor-pointer">
+          <CardContent className="p-6"><div className="flex items-center gap-4"><div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#34c759] text-white"><ShoppingCart className="h-6 w-6" /></div><div><p className="font-semibold">Sales Record</p><p className="text-sm text-muted-foreground">Record book purchases</p></div></div></CardContent>
+        </Card></Link>
+
+        <Link href="/library/inventory" className="block"><Card className="card-hover h-full cursor-pointer">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-green-500 to-cyan-600 flex items-center justify-center">
@@ -208,9 +259,9 @@ export function LibraryDashboardClient({ books, borrows, expenses }: LibraryDash
               </div>
             </div>
           </CardContent>
-        </Card>
+        </Card></Link>
 
-        <Card className="card-hover cursor-pointer" onClick={() => window.location.href = '/library/expenses'}>
+        <Link href="/library/expenses" className="block"><Card className="card-hover h-full cursor-pointer">
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center">
@@ -222,7 +273,7 @@ export function LibraryDashboardClient({ books, borrows, expenses }: LibraryDash
               </div>
             </div>
           </CardContent>
-        </Card>
+        </Card></Link>
       </div>
     </div>
   );

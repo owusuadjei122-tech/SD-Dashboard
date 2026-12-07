@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Plus, Search, Book, Users, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -79,10 +80,10 @@ export function LibraryClient({ initialBooks, initialBorrows }: LibraryClientPro
             Manage books, track borrowing, and monitor library operations
           </p>
         </div>
-        <Button className="gap-2">
+        <Link href="/library/books" className="inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-[#0071e3] px-4 text-[14px] font-medium text-white transition hover:bg-[#0077ed]">
           <Plus className="h-4 w-4" />
           Add Book
-        </Button>
+        </Link>
       </div>
 
       <div className="grid gap-6 md:grid-cols-3">
