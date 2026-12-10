@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Plus, Search, Edit2, Trash2, Book } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,6 +37,7 @@ interface LibraryBooksClientProps {
 }
 
 export function LibraryBooksClient({ initialBooks }: LibraryBooksClientProps) {
+  const router = useRouter();
   const [books, setBooks] = useState(initialBooks);
   const [searchQuery, setSearchQuery] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -48,21 +50,24 @@ export function LibraryBooksClient({ initialBooks }: LibraryBooksClientProps) {
 
   const handleAddBook = async (data: { title: string; author: string; category: string; isbn: string; quantity: number; cost_price: number; selling_price: number }) => {
     const newBook = await createLibraryBook(data);
-    setBooks([{ ...newBook, borrowed_copies: 0, status: newBook.available_copies > 0 ? "Available" : "Unavailable" }, ...books]);
+    setBooks((current) => [{ ...newBook, borrowed_copies: 0, status: newBook.available_copies > 0 ? "Available" : "Unavailable" }, ...current]);
     setIsModalOpen(false);
+    router.refresh();
   };
 
   const handleEditBook = async (data: { title: string; author: string; category: string; isbn: string; quantity: number; cost_price: number; selling_price: number }) => {
     if (!editingBook) return;
     const updated = await updateLibraryBook(editingBook.id, data);
-    setBooks(books.map((b) => (b.id === updated.id ? { ...updated, borrowed_copies: editingBook.borrowed_copies, status: editingBook.status } : b)));
+    setBooks((current) => current.map((b) => (b.id === updated.id ? { ...updated, borrowed_copies: editingBook.borrowed_copies, status: updated.available_copies > 0 ? "Available" : editingBook.status } : b)));
     setEditingBook(null);
+    router.refresh();
   };
 
   const handleDeleteBook = async (id: string) => {
     if (confirm("Are you sure you want to delete this book?")) {
       await deleteLibraryBook(id);
-      setBooks(books.filter((b) => b.id !== id));
+      setBooks((current) => current.filter((b) => b.id !== id));
+      router.refresh();
     }
   };
 

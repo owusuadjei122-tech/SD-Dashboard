@@ -37,7 +37,7 @@ export default function Error({
                 <h2 className="font-semibold mb-2">Quick Fix (2 minutes):</h2>
                 <ol className="list-decimal list-inside space-y-2 text-sm">
                   <li>Go to your Supabase Dashboard → SQL Editor</li>
-                  <li>Copy the SQL from: <code className="bg-background px-2 py-1 rounded">supabase/migrations/00000000000001_business_management.sql</code></li>
+                  <li>Copy the SQL from: <code className="bg-background px-2 py-1 rounded">supabase/migrations/00000000000001_business_management.sql</code> and <code className="bg-background px-2 py-1 rounded">supabase/migrations/00000000000008_library_book_sales.sql</code></li>
                   <li>Paste and run the SQL</li>
                   <li>Refresh this page</li>
                 </ol>

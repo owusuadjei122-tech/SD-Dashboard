@@ -69,7 +69,11 @@ export function LibrarySalesClient({ initialBooks, initialSales }: { initialBook
   return (
     <div className="space-y-6 animate-fade-in">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div><p className="text-label mb-2">SelfDiscovery Library</p><h1 className="text-[30px] font-semibold text-[#1d1d1f]">Sales Record</h1><p className="mt-1 text-[14px] text-[#86868b]">Record book purchases with the sale date, quantity, and selling price.</p></div>
+        <div>
+          <p className="text-label mb-2">SelfDiscovery Library</p>
+          <h1 className="text-[30px] font-semibold text-foreground">Sales Record</h1>
+          <p className="mt-1 text-[14px] text-muted-foreground">Record book purchases with the sale date, quantity, and selling price.</p>
+        </div>
         <Button onClick={() => setOpen(true)} className="gap-2"><Plus className="h-4 w-4" />Add Sale</Button>
       </header>
 

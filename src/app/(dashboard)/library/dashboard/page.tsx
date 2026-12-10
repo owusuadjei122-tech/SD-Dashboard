@@ -4,8 +4,8 @@ import { LibraryDashboardClient } from "./LibraryDashboardClient";
 export default async function LibraryDashboardPage() {
   const [books, borrows, expenses, sales] = await Promise.all([
     getLibraryBooks(),
-    getLibraryBorrows(),
-    getLibraryExpenses(),
+    getLibraryBorrows().catch(() => []),
+    getLibraryExpenses().catch(() => []),
     getLibrarySales(),
   ]);
 

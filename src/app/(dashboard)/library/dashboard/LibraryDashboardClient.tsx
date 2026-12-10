@@ -66,13 +66,22 @@ export function LibraryDashboardClient({ books, borrows, expenses, sales }: Libr
   return (
     <div className="space-y-8 animate-fade-in">
       {/* Header */}
-      <div>
-        <h1 className="text-4xl font-bold tracking-tight bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-          SelfDiscovery Library Dashboard
-        </h1>
-        <p className="text-muted-foreground mt-2 text-lg">
-          Manage your library collection and track borrowing activity
-        </p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-4xl font-bold tracking-tight bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+            SelfDiscovery Library Dashboard
+          </h1>
+          <p className="text-muted-foreground mt-2 text-lg">
+            Manage your library collection and track borrowing activity
+          </p>
+        </div>
+        <Link
+          href="/library/books"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-primary px-4 text-[14px] font-medium text-primary-foreground transition hover:opacity-90"
+        >
+          <Book className="h-4 w-4" />
+          Add Book
+        </Link>
       </div>
 
       {/* Metrics Grid */}
@@ -139,9 +148,12 @@ export function LibraryDashboardClient({ books, borrows, expenses, sales }: Libr
                 </div>
               ))}
               {books.length === 0 && (
-                <p className="text-center text-muted-foreground py-8">
-                  No books in library. Add your first book to get started.
-                </p>
+                <div className="py-8 text-center">
+                  <p className="text-muted-foreground">No books in library yet.</p>
+                  <Link href="/library/books" className="mt-3 inline-flex text-sm font-medium text-primary hover:underline">
+                    Add a book
+                  </Link>
+                </div>
               )}
             </div>
           </CardContent>

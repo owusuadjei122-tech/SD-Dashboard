@@ -40,6 +40,17 @@ interface NavSection {
   }[];
 }
 
+function sectionsForPath(pathname: string): string[] {
+  if (pathname.startsWith("/library")) return ["SelfDiscovery Library"];
+  if (pathname.startsWith("/planning") || pathname.startsWith("/workspace") || pathname.startsWith("/projects")) {
+    return ["Team Workspace"];
+  }
+  if (pathname.startsWith("/dashboard") || pathname.startsWith("/product-costing") || pathname.startsWith("/sales") || pathname.startsWith("/expenses") || pathname.startsWith("/inventory") || pathname.startsWith("/profit-loss") || pathname.startsWith("/wear")) {
+    return ["SelfDiscovery Wear"];
+  }
+  return ["Team Workspace", "SelfDiscovery Wear", "SelfDiscovery Library"];
+}
+
 const navigation: NavSection[] = [
   {
     title: "Team Workspace",
@@ -87,11 +98,11 @@ export function NewSidebar({ onNavigate }: NewSidebarProps) {
   const pathname = usePathname();
   const [modules, setModules] = useState<ModuleId[] | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [expandedSections, setExpandedSections] = useState<string[]>([
-    "Team Workspace",
-    "SelfDiscovery Wear",
-    "SelfDiscovery Library",
-  ]);
+  const [expandedSections, setExpandedSections] = useState<string[]>(() => sectionsForPath(pathname));
+
+  useEffect(() => {
+    setExpandedSections(sectionsForPath(pathname));
+  }, [pathname]);
 
   useEffect(() => {
     getAccessProfile()
@@ -152,7 +163,9 @@ export function NewSidebar({ onNavigate }: NewSidebarProps) {
         {visibleNavigation.map((section) => {
           const isOpen = expandedSections.includes(section.title);
           const SectionIcon = section.icon;
-          const hasActiveItem = section.items.some((item) => pathname.startsWith(item.href));
+          const hasActiveItem = section.items.some(
+            (item) => pathname === item.href || pathname.startsWith(`${item.href}/`)
+          );
 
           return (
             <div key={section.title} className="space-y-0.5">
@@ -179,16 +192,16 @@ export function NewSidebar({ onNavigate }: NewSidebarProps) {
               <div
                 className={cn(
                   "space-y-0.5 overflow-hidden transition-all duration-200 ease-out",
-                  isOpen ? "max-h-[480px] opacity-100" : "max-h-0 opacity-0"
+                  isOpen ? "max-h-[720px] opacity-100" : "max-h-0 opacity-0"
                 )}
               >
                 {section.items.map((item) => {
                   const ItemIcon = item.icon;
-                  const isActive = pathname === item.href;
+                  const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
 
                   return (
                     <Link
-                      key={item.name}
+                      key={item.href}
                       href={item.href}
                       onClick={onNavigate}
                       className={cn(

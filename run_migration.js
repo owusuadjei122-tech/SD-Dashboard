@@ -7,7 +7,7 @@ if (!connectionString) {
   throw new Error("Set SUPABASE_DB_URL before running a migration.");
 }
 
-const migrationName = process.argv[2] || "00000000000003_library_book_sales.sql";
+const migrationName = process.argv[2] || "00000000000008_library_book_sales.sql";
 const migrationPath = path.join(__dirname, "supabase", "migrations", migrationName);
 const sql = fs.readFileSync(migrationPath, "utf8");
 const client = new Client({ connectionString, ssl: { rejectUnauthorized: false } });

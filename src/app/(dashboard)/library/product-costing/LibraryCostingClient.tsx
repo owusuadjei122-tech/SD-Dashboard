@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Edit2, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,6 +27,7 @@ interface BookRow {
 type BookForm = { title: string; author: string; category: string; isbn: string; quantity: number; cost_price: number; selling_price: number };
 
 export function LibraryCostingClient({ initialBooks }: { initialBooks: BookRow[] }) {
+  const router = useRouter();
   const [books, setBooks] = useState(initialBooks);
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
@@ -40,6 +42,7 @@ export function LibraryCostingClient({ initialBooks }: { initialBooks: BookRow[]
     const created = await createLibraryBook(data);
     setBooks((current) => [{ ...created, borrowed_copies: 0, status: created.available_copies > 0 ? "Available" : "Unavailable" }, ...current]);
     setAdding(false);
+    router.refresh();
   };
 
   const saveBook = async (data: BookForm) => {
@@ -49,6 +52,7 @@ export function LibraryCostingClient({ initialBooks }: { initialBooks: BookRow[]
       ? { ...updated, borrowed_copies: book.borrowed_copies, status: updated.available_copies > 0 ? "Available" : "Unavailable" }
       : book));
     setEditing(null);
+    router.refresh();
   };
 
   return (
@@ -56,8 +60,8 @@ export function LibraryCostingClient({ initialBooks }: { initialBooks: BookRow[]
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-label mb-2">SelfDiscovery Library</p>
-          <h1 className="text-[30px] font-semibold text-[#1d1d1f]">Product Costing & Pricing</h1>
-          <p className="mt-1 text-[14px] text-[#86868b]">Set book costs and selling prices, then review profit per copy.</p>
+          <h1 className="text-[30px] font-semibold text-foreground">Product Costing & Pricing</h1>
+          <p className="mt-1 text-[14px] text-muted-foreground">Set book costs and selling prices, then review profit per copy.</p>
         </div>
         <Button onClick={() => setAdding(true)} className="gap-2"><Plus className="h-4 w-4" />Add Book</Button>
       </header>
